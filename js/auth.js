@@ -20,9 +20,32 @@ export async function signIn(email, password) {
   }
 }
 
-export async function signOut() {
+// Google sign-in, which also signs up a new user (ARCHITECTURE 4.7). The page leaves for Google.
+// Returns 'error' only when the redirect could not start.
+export async function signInWithGoogle() {
   try {
-    await auth().signOut();
+    const { error } = await auth().signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${location.origin}/` },
+    });
+    return error ? 'error' : 'ok';
+  } catch {
+    return 'error';
+  }
+}
+
+// What the address says after coming back from Google: 'error' (cancelled or failed), 'signin', or null.
+export function oauthReturn() {
+  const params = new URLSearchParams(`${location.search.slice(1)}&${location.hash.slice(1)}`);
+  if (params.has('error') || params.has('error_code')) return 'error';
+  if (params.has('access_token') || params.has('code')) return 'signin';
+  return null;
+}
+
+// scope 'local' only clears this browser, for a user that no longer exists on the server.
+export async function signOut(scope = 'global') {
+  try {
+    await auth().signOut({ scope });
   } catch {
     // The local session is cleared even when the service cannot be reached.
   }

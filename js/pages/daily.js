@@ -32,7 +32,7 @@ function balanceCard(b) {
 }
 
 async function start() {
-  const frame = await initPage({ title: 'עדכון יומי', active: 'daily' });
+  const frame = await initPage({ title: 'עדכון יומי', active: 'daily', greet: true });
   if (!frame) return;
   const { main } = frame;
   main.replaceChildren(loadingIndicator());

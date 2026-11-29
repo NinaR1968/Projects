@@ -98,6 +98,8 @@ main:focus { outline: none; }
   border-bottom: 1px solid var(--gray-100);
 }
 .screen-header h1 { font-size: 24px; font-weight: 600; text-align: center; }
+.screen-title { text-align: center; min-width: 0; }
+.greeting { margin: 0; font-size: 16px; font-weight: 600; color: var(--deep-sage); overflow-wrap: anywhere; }
 .screen-header .icon-btn[hidden] { display: inline-flex !important; visibility: hidden; }
 .icon-btn {
   width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
@@ -111,6 +113,8 @@ main:focus { outline: none; }
   text-align: right; cursor: pointer; text-decoration: none; color: var(--charcoal);
 }
 .menu-item:hover { background: var(--gray-50); }
+/* Account deletion: last, set apart and in red, so it is not chosen by mistake. */
+.menu-danger { color: var(--error); border-top: 1px solid var(--gray-100); border-radius: 0 0 8px 8px; margin-top: 4px; }
 
 /* ---- Bottom nav ---- */
 .bottom-nav {
@@ -168,6 +172,11 @@ main:focus { outline: none; }
 .btn-outline { background: var(--white); color: var(--deep-sage); border-color: var(--deep-sage); }
 .btn-outline:hover { background: var(--gray-50); }
 .btn-text { background: none; color: var(--deep-sage); }
+.btn-danger { background: var(--error); color: var(--white); }
+.btn-danger:hover { background: #B71C1C; }
+.consent-card h3 { margin: 0; font-size: 16px; }
+.consent-card p { margin: 0 0 4px; }
+.consent-card .check-row { font-weight: 600; }
 .leave-dialog {
   border: 0; border-radius: 12px; box-shadow: var(--shadow-md); padding: 24px;
   width: min(360px, calc(100vw - 32px)); color: var(--charcoal);
@@ -285,6 +294,16 @@ html:has(.has-nav .wizard) { scroll-padding-bottom: calc(var(--nav-height) + 88p
 .login-hero { width: 100%; height: 190px; object-fit: cover; object-position: center 20%; }
 .login-title { text-align: center; display: flex; flex-direction: column; gap: 4px; }
 .login-title p { font-size: 20px; }
+/* Google's light sign-in button: white, thin gray border, the colored G before the text. */
+.btn-google { background: var(--white); color: var(--charcoal); border-color: var(--gray-600); }
+.btn-google:hover { background: var(--gray-50); }
+.google-logo { width: 20px; height: 20px; flex: none; }
+.divider-or {
+  display: flex; align-items: center; gap: 12px; margin: 0; color: var(--gray-600); font-size: 14px;
+}
+.divider-or::before, .divider-or::after { content: ''; flex: 1; border-top: 1px solid var(--gray-300); }
+.login-sub { margin: 0; font-size: 16px; font-weight: 600; }
+.login-error:empty { display: none; }
 
 /* ---- Nutrition tiles and expandable cards ---- */
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }

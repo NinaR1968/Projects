@@ -1,12 +1,16 @@
 import { callAsk } from '../api.js';
-import { currentSession, signIn, signOut } from '../auth.js';
-import { icon } from '../icons.js';
+import {
+  currentSession, oauthReturn, signIn, signInWithGoogle, signOut,
+} from '../auth.js';
+import { googleLogo, icon } from '../icons.js';
 import { errorMessage } from '../messages.js';
 import {
-  el, safetyNote, setFieldError, stateCard, textField,
+  el, loadingIndicator, safetyNote, setFieldError, stateCard, textField,
 } from '../ui.js';
 
-const errorBox = el('div', { role: 'alert' });
+const GOOGLE_FAILED = 'הכניסה עם Google לא הושלמה. אפשר לנסות שוב.';
+
+const errorBox = el('div', { class: 'login-error', role: 'alert' });
 
 // A user with a profile starts at the daily update, a new user at the wizard.
 async function goHome() {
@@ -42,6 +46,17 @@ function render() {
 
   const submit = el('button', { class: 'btn btn-primary', type: 'submit' }, 'התחברות');
 
+  // Google first: it is the way in for a new user. The email form stays for the demo users (ARCHITECTURE 4.7).
+  const googleBtn = el('button', { class: 'btn btn-google', type: 'button' }, googleLogo(), 'כניסה עם Google');
+  googleBtn.addEventListener('click', async () => {
+    errorBox.replaceChildren();
+    googleBtn.disabled = true;
+    if (await signInWithGoogle() === 'error') {
+      googleBtn.disabled = false;
+      errorBox.replaceChildren(stateCard('error', GOOGLE_FAILED));
+    }
+  });
+
   const form = el('form', {
     class: 'stack',
     novalidate: true,
@@ -64,13 +79,16 @@ function render() {
       else if (result === 'error') errorBox.replaceChildren(stateCard('error', errorMessage('server_error')));
     },
   },
-  errorBox,
+  el('h2', { class: 'login-sub' }, 'כניסה עם אימייל וסיסמה'),
   emailField,
   passField,
   submit);
 
   const main = el('main', { id: 'main', tabindex: '-1' },
     el('div', { class: 'login-title' }, el('h1', {}, 'ברוכים הבאים'), el('p', {}, 'לתכנית הכושר והתזונה שלך')),
+    errorBox,
+    googleBtn,
+    el('p', { class: 'divider-or' }, el('span', {}, 'או')),
     form,
     safetyNote());
 
@@ -80,5 +98,15 @@ function render() {
   );
 }
 
-render();
-if (await currentSession()) await goHome();
+// Back from Google or from deleting the account: the address is cleaned, and a message is shown.
+const returned = oauthReturn();
+const deleted = new URLSearchParams(location.search).has('deleted');
+if (returned === 'signin') document.getElementById('app').replaceChildren(loadingIndicator());
+else render();
+const session = await currentSession().catch(() => null);
+if (returned || deleted) history.replaceState(null, '', location.pathname);
+if (!(session && await goHome())) {
+  if (!document.querySelector('main')) render();
+  if (returned === 'error' || (returned === 'signin' && !session)) errorBox.replaceChildren(stateCard('error', GOOGLE_FAILED));
+  else if (deleted) errorBox.replaceChildren(stateCard('success', 'החשבון נמחק'));
+}

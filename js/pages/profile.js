@@ -7,7 +7,9 @@ import { callAsk } from '../api.js';
 import { getLists, labelOf } from '../data.js';
 import { icon } from '../icons.js';
 import { errorMessage } from '../messages.js';
-import { initPage, leave, setLeaveGuard } from '../nav.js';
+import {
+  initPage, isDeletingAccount, leave, setLeaveGuard,
+} from '../nav.js';
 import {
   choiceGroup, clear, el, fieldErrorText, generatePlanIn, loadingIndicator, noPlanCard, selectField, setFieldError,
   stateCard, textField,
@@ -118,6 +120,8 @@ async function start() {
   };
 
   let birthText = formatBirthDate(draft.birth_date);
+  // Consent before the first plan (PRD feature 38). It is not saved anywhere (ARCHITECTURE 4.7).
+  let consent = false;
 
   // Unsaved changes: the form now differs from what was loaded or last saved.
   const snapshot = () => JSON.stringify([draft, birthText]);
@@ -253,6 +257,30 @@ async function start() {
       }, 'עריכה')),
     el('dl', {}, rows.map(([k, v]) => el('div', { class: 'review-row' }, el('dt', {}, k), el('dd', {}, String(v))))));
 
+  const consentBox = () => {
+    const box = el('input', {
+      type: 'checkbox',
+      id: 'consent',
+      checked: consent,
+      onChange: (e) => {
+        consent = e.target.checked;
+        if (consent && errors.consent) {
+          delete errors.consent;
+          setFieldError(field, '');
+        }
+      },
+    });
+    const field = el('div', { class: 'field', 'data-field': 'consent' },
+      el('label', { class: 'check-row', for: 'consent' }, box, el('span', {}, 'קראתי ומסכימים לשמירת הנתונים ולשליחתם ל-Gemini')));
+    setFieldError(field, errors.consent ?? '');
+    return el('section', { class: 'state-card state-info consent-card', 'aria-labelledby': 'consent-title' },
+      icon('info'),
+      el('div', { class: 'body' },
+        el('h3', { id: 'consent-title' }, 'מה קורה עם הנתונים'),
+        el('p', {}, 'הנתונים שהזנת כאן והדיווחים היומיים נשמרים בחשבון שלך. כדי ליצור את התכנית ולעדכן אותה, הם נשלחים ל-Gemini של Google, בלי שם ובלי אימייל. בשירות החינמי, Google עשויה להשתמש בתוכן לשיפור המוצרים שלה.'),
+        field));
+  };
+
   const stepFour = () => {
     const prefs = draft.diet_preferences.map((p) => labelOf(lists.diet_preferences, p)).join(', ');
     return [
@@ -275,6 +303,7 @@ async function start() {
         ['אימונים בשבוע', draft.workouts_per_week],
         ['מטרה', labelOf(lists.goals, draft.goal)],
       ]),
+      hasPlan ? null : consentBox(),
     ];
   };
 
@@ -333,6 +362,14 @@ async function start() {
     const all = allErrors();
     if (Object.keys(all).length) {
       showErrors(all);
+      return false;
+    }
+    // Without consent nothing is sent, since this save would also create the plan.
+    if (!hasPlan && !consent) {
+      errors = { consent: 'צריך לאשר כדי ליצור תכנית' };
+      step = STEPS.length - 1;
+      render();
+      main.querySelector('#consent')?.focus();
       return false;
     }
     busy = true;
@@ -403,7 +440,7 @@ async function start() {
   setLeaveGuard(askBeforeLeaving);
   // Closing the tab or typing another address: only the browser's own warning is possible there.
   window.addEventListener('beforeunload', (e) => {
-    if (isDirty()) e.preventDefault();
+    if (isDirty() && !isDeletingAccount()) e.preventDefault();
   });
 
   function render() {

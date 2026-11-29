@@ -91,3 +91,11 @@ temp/
 # --- Demo video (scripts/record-demo.mjs) ---
 demo-video/
 new-user-tutorial.mp4
+
+# --- Local planning notes, not part of the app ---
+OLD/
+features-estimates.md
+features-list.md
+features-moscow.md
+mvp-roadmap.md
+inspiration-board.png
