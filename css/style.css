@@ -441,3 +441,6 @@ td.num, th.num { text-align: left; }
 .picker-option:disabled { color: var(--gray-600); cursor: not-allowed; }
 .picker-option:focus-visible { outline: 2px solid var(--deep-sage); outline-offset: -2px; }
 .picker-cancel { margin: 8px 16px 16px; width: auto; }
+
+/* Required field: red asterisk after the label */
+.field.required > label::after, .field.required > legend::after { content: ' *'; color: var(--error); }

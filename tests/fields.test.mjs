@@ -57,8 +57,18 @@ test('range edges', () => {
     assert.equal(errorsOf({ [key]: max + 1 })[key], 'out_of_range', `${key} ${max + 1}`);
     assert.equal(errorsOf({ [key]: min, weight_kg: key === 'height_cm' ? 50 : valid().weight_kg })[key], undefined);
     assert.equal(errorsOf({ [key]: max })[key], undefined);
-    assert.equal(errorsOf({ [key]: undefined })[key], 'required');
+    if (!['waist_cm', 'arm_cm', 'leg_cm'].includes(key)) assert.equal(errorsOf({ [key]: undefined })[key], 'required');
   }
+});
+
+test('waist, arm and leg are optional: empty is saved as 0, 0 is kept', () => {
+  for (const empty of [undefined, null, '', 0]) {
+    const { profile, fields } = cleanProfile({ ...valid(), waist_cm: empty, arm_cm: empty, leg_cm: empty }, lists, today);
+    assert.equal(fields, undefined, String(empty));
+    assert.deepEqual([profile.waist_cm, profile.arm_cm, profile.leg_cm], [0, 0, 0]);
+  }
+  assert.equal(errorsOf({ waist_cm: 10 }).waist_cm, 'out_of_range');
+  assert.equal(errorsOf({ body_type: '' }).body_type, 'required');
 });
 
 test('a number sent as text is rejected', () => {

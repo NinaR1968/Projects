@@ -23,6 +23,9 @@ const STEPS = [
 ];
 
 const FIELD_NAMES = [...new Set(STEPS.flatMap((s) => s.fields))];
+const measureText = (v) => (v === '' || v === 0 ? 'לא הוזן' : `${v} ס"מ`);
+// Required fields get a red asterisk on their label.
+const OPTIONAL_FIELDS = new Set(['waist_cm', 'arm_cm', 'leg_cm']);
 const SEX_LABELS = [{ code: 'female', label: 'אישה' }, { code: 'male', label: 'גבר' }];
 
 // Browsers show their own format in a native date field, so birth date is typed as dd/mm/yyyy (DESIGN).
@@ -110,9 +113,9 @@ async function start() {
     height_cm: profile?.height_cm ?? '',
     weight_kg: profile?.weight_kg ?? '',
     body_type: profile?.body_type ?? '',
-    waist_cm: profile?.waist_cm ?? '',
-    arm_cm: profile?.arm_cm ?? '',
-    leg_cm: profile?.leg_cm ?? '',
+    waist_cm: Number(profile?.waist_cm) > 0 ? profile.waist_cm : '',
+    arm_cm: Number(profile?.arm_cm) > 0 ? profile.arm_cm : '',
+    leg_cm: Number(profile?.leg_cm) > 0 ? profile.leg_cm : '',
     diet_preferences: profile?.diet_preferences ?? ['none'],
     fitness_level: profile?.fitness_level ?? '',
     workouts_per_week: profile?.workouts_per_week ?? '',
@@ -134,6 +137,7 @@ async function start() {
   const withError = (key, node) => {
     setFieldError(node, fieldError(key));
     node.dataset.field = key;
+    if (!OPTIONAL_FIELDS.has(key)) node.classList.add('required');
     return node;
   };
   const textInput = (key, label, type = 'text', attrs = {}, iconName) => withError(key, textField({
@@ -293,9 +297,9 @@ async function start() {
       ]),
       reviewGroup(1, [
         ['מבנה גוף', labelOf(lists.body_types, draft.body_type)],
-        ['היקף מותן', `${draft.waist_cm} ס"מ`],
-        ['היקף יד', `${draft.arm_cm} ס"מ`],
-        ['היקף רגל', `${draft.leg_cm} ס"מ`],
+        ['היקף מותן', measureText(draft.waist_cm)],
+        ['היקף יד', measureText(draft.arm_cm)],
+        ['היקף רגל', measureText(draft.leg_cm)],
       ]),
       reviewGroup(2, [
         ['העדפות תזונה', prefs],

@@ -54,6 +54,10 @@ export const RANGES = {
 
 export const NAME_MAX = 60;
 
+// Optional measurements: an empty field is saved as 0, which means "not entered".
+export const OPTIONAL_MEASURES = ['waist_cm', 'arm_cm', 'leg_cm'];
+const isEmpty = (v) => v === null || v === undefined || v === '';
+
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const hasCode = (list, v) => list.some((x) => x.code === v);
 
@@ -71,7 +75,9 @@ export function validateProfile(f, lists, today) {
   }
 
   for (const [key, [min, max]] of Object.entries(RANGES)) {
-    if (f[key] === null || f[key] === undefined || f[key] === '') errors[key] = 'required';
+    const optional = OPTIONAL_MEASURES.includes(key);
+    if (optional && (isEmpty(f[key]) || f[key] === 0)) continue;
+    if (isEmpty(f[key])) errors[key] = 'required';
     else if (!isNum(f[key]) || f[key] < min || f[key] > max) errors[key] = 'out_of_range';
   }
 
