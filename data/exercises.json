@@ -37,5 +37,14 @@
   {"id":"superman","name":"סופרמן","category":"back","equipment":"bodyweight","level":"low"},
   {"id":"dumbbell_row","name":"חתירה במשקולת יד","category":"back","equipment":"dumbbells","level":"low"},
   {"id":"bent_row","name":"חתירה בהטיה קדימה בשתי משקולות יד","category":"back","equipment":"dumbbells","level":"medium"},
-  {"id":"renegade_row","name":"חתירה מתנוחת שכיבת סמיכה","category":"back","equipment":"dumbbells","level":"high"}
+  {"id":"renegade_row","name":"חתירה מתנוחת שכיבת סמיכה","category":"back","equipment":"dumbbells","level":"high"},
+
+  {"id":"seated_hamstring","name":"מתיחת ירך אחורית בישיבה","category":"stretching","equipment":"bodyweight","level":"sedentary"},
+  {"id":"standing_quad","name":"מתיחת ירך קדמית בעמידה, עם יד על קיר","category":"stretching","equipment":"bodyweight","level":"sedentary"},
+  {"id":"wall_calf","name":"מתיחת שוק מול קיר","category":"stretching","equipment":"bodyweight","level":"sedentary"},
+  {"id":"butterfly","name":"מתיחת פרפר בישיבה","category":"stretching","equipment":"bodyweight","level":"sedentary"},
+  {"id":"chest_open","name":"פתיחת חזה עם ידיים שלובות מאחור","category":"stretching","equipment":"bodyweight","level":"sedentary"},
+  {"id":"cross_shoulder","name":"מתיחת כתף, יד על פני החזה","category":"stretching","equipment":"bodyweight","level":"sedentary"},
+  {"id":"overhead_triceps","name":"מתיחת יד אחורית מעל הראש","category":"stretching","equipment":"bodyweight","level":"sedentary"},
+  {"id":"child_pose","name":"תנוחת ילד על מזרן","category":"stretching","equipment":"bodyweight","level":"sedentary"}
 ]

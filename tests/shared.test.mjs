@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  ageOn, bmr, tdee, bmi, calorieTarget, proteinTarget, balance, validateProfile,
+  ageOn, bmr, tdee, bmi, calorieTarget, proteinTarget, balance, validateProfile, bmiClass, workoutBurn, actualBalance,
 } from '../shared/calc.js';
 import { firstCycle, nextCycle, addDays, todayIL } from '../shared/dates.js';
 import { scaleMenu } from '../shared/nutrition.js';
@@ -158,4 +158,22 @@ test('report on an empty 7 day cycle shows the planned count', () => {
   assert.equal(r.weight.change_kg, null);
   assert.equal(r.calories.avg_balance, null);
   assert.equal(r.feedback_received, true);
+});
+
+test('bmiClass: WHO boundaries (M8)', () => {
+  assert.equal(bmiClass(18.4), 'תת-משקל');
+  assert.equal(bmiClass(18.5), 'תקין');
+  assert.equal(bmiClass(24.9), 'תקין');
+  assert.equal(bmiClass(25), 'עודף משקל');
+  assert.equal(bmiClass(29.9), 'עודף משקל');
+  assert.equal(bmiClass(30), 'השמנה');
+});
+
+test('workoutBurn and actualBalance by hand (M8)', () => {
+  const met = JSON.parse(readFileSync(new URL('../data/met.json', import.meta.url)));
+  // 70 kg: aerobic 4×70×0.5 = 140, legs 2.5×70/6 = 29.17, abs 29.17 → 198.3
+  assert.equal(Math.round(workoutBurn(['aerobic', 'legs', 'abs'], 70, met)), 198);
+  assert.equal(workoutBurn([], 70, met), 0);
+  assert.equal(actualBalance({ calories_in: 2000, workout: { estimate: { burn_kcal: 200, rest_kcal: 1600 } } }), 200);
+  assert.equal(actualBalance({ calories_in: 2000, workout: null }), null);
 });

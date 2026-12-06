@@ -1,0 +1,134 @@
+{
+  "name": "סגירת מחזור שבועית",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 6 * * 0" }] }
+      },
+      "name": "יום ראשון 06:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "base", "name": "base_url", "value": "http://localhost:3000", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "name": "הגדרות",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('הגדרות').item.json.base_url }}/api/ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"action\": \"auto_close_cycle\" }",
+        "options": {}
+      },
+      "name": "מי סיים מחזור",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": { "fieldToSplitOut": "data", "options": {} },
+      "name": "אחד אחד",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [660, 0]
+    },
+    {
+      "parameters": { "options": {} },
+      "name": "משתמש בכל פעם",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [880, 0]
+    },
+    {
+      "parameters": { "amount": 15 },
+      "name": "המתנה 15 שניות",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1100, 100],
+      "webhookId": "b8a3f1d2-4c5e-4f6a-9b7c-1d2e3f4a5b6c"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('הגדרות').item.json.base_url }}/api/ask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"action\": \"auto_close_cycle\", \"user_id\": \"{{ $('משתמש בכל פעם').item.json.user_id }}\" }",
+        "options": { "timeout": 300000 }
+      },
+      "name": "סגירת המחזור",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 100],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            {
+              "id": "ok",
+              "leftValue": "={{ $json.ok === true && !!$('משתמש בכל פעם').item.json.to }}",
+              "rightValue": true,
+              "operator": { "type": "boolean", "operation": "true", "singleValue": true }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "הצליח ויש למי לכתוב?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1540, 100]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('משתמש בכל פעם').item.json.to }}",
+        "subject": "={{ $('משתמש בכל פעם').item.json.tag ? '[' + $('משתמש בכל פעם').item.json.tag + '] ' : '' }}המחזור נסגר ונוצרה תכנית חדשה",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6\"><p>שלום,</p><p>המחזור השבועי נסגר. הדוח של השבוע שעבר מוכן, ויחד איתו תפריט ותכנית אימונים חדשים.</p><p><a href=\"{{ $('הגדרות').item.json.base_url }}/progress\">לדוח ולתכנית החדשה</a></p></div>",
+        "options": { "appendAttribution": false }
+      },
+      "name": "מייל: המחזור נסגר",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1760, 0]
+    }
+  ],
+  "connections": {
+    "יום ראשון 06:00": { "main": [[{ "node": "הגדרות", "type": "main", "index": 0 }]] },
+    "הגדרות": { "main": [[{ "node": "מי סיים מחזור", "type": "main", "index": 0 }]] },
+    "מי סיים מחזור": { "main": [[{ "node": "אחד אחד", "type": "main", "index": 0 }]] },
+    "אחד אחד": { "main": [[{ "node": "משתמש בכל פעם", "type": "main", "index": 0 }]] },
+    "משתמש בכל פעם": { "main": [[], [{ "node": "המתנה 15 שניות", "type": "main", "index": 0 }]] },
+    "המתנה 15 שניות": { "main": [[{ "node": "סגירת המחזור", "type": "main", "index": 0 }]] },
+    "סגירת המחזור": { "main": [[{ "node": "הצליח ויש למי לכתוב?", "type": "main", "index": 0 }]] },
+    "הצליח ויש למי לכתוב?": {
+      "main": [
+        [{ "node": "מייל: המחזור נסגר", "type": "main", "index": 0 }],
+        [{ "node": "משתמש בכל פעם", "type": "main", "index": 0 }]
+      ]
+    },
+    "מייל: המחזור נסגר": { "main": [[{ "node": "משתמש בכל פעם", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "timezone": "Asia/Jerusalem", "executionOrder": "v1" }
+}

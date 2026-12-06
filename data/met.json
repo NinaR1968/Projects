@@ -1,0 +1,13 @@
+{
+  "source": "2024 Adult Compendium of Physical Activities, pacompendium.com (checked 5.12.2026)",
+  "note": "Category-level estimate: the user reports categories, not minutes. Burn = (met - 1) x kg x minutes / 60.",
+  "categories": {
+    "aerobic":   { "met": 5.0, "minutes": 30, "basis": "17200 walking brisk 4.8, 01020 bicycling leisure 6.8, 12030 running 5 mph 8.5, 17133 stairs slow 4.5; kept close to walking" },
+    "legs":      { "met": 3.5, "minutes": 10, "basis": "02054 resistance (weight) training, multiple exercises, 8-15 reps" },
+    "arms":      { "met": 3.5, "minutes": 10, "basis": "02054" },
+    "abs":       { "met": 3.5, "minutes": 10, "basis": "02054" },
+    "shoulders": { "met": 3.5, "minutes": 10, "basis": "02054" },
+    "back":      { "met": 3.5, "minutes": 10, "basis": "02054" },
+    "stretching":{ "met": 2.3, "minutes": 10, "basis": "02101 stretching, mild" }
+  }
+}

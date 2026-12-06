@@ -6,6 +6,8 @@
   "sexes": [{"code":"female","label":"נקבה"},{"code":"male","label":"זכר"}],
   "diet_preferences": [{"code":"none","label":"ללא העדפות"},{"code":"vegetarian","label":"צמחוני"},{"code":"vegan","label":"טבעוני"},{"code":"gluten_free","label":"ללא גלוטן"}],
   "meal_slots": [{"code":"breakfast","label":"ארוחת בוקר"},{"code":"snack_1","label":"ארוחת ביניים 1"},{"code":"lunch","label":"ארוחת צהריים"},{"code":"snack_2","label":"ארוחת ביניים 2"},{"code":"dinner","label":"ארוחת ערב"}],
-  "training_categories": [{"code":"aerobic","label":"אירובי"},{"code":"legs","label":"רגליים"},{"code":"arms","label":"ידיים"},{"code":"abs","label":"בטן"},{"code":"shoulders","label":"כתפיים"},{"code":"back","label":"גב"}],
+  "training_categories": [{"code":"aerobic","label":"אירובי"},{"code":"legs","label":"רגליים"},{"code":"arms","label":"ידיים"},{"code":"abs","label":"בטן"},{"code":"shoulders","label":"כתפיים"},{"code":"back","label":"גב"},{"code":"stretching","label":"מתיחות"}],
+  "fixed_categories": ["aerobic", "stretching"],
+  "preferred_hours": ["06:00","07:00","08:00","09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00","20:00","21:00","22:00"],
   "workout_statuses": [{"code":"full","label":"בוצע מלא"},{"code":"partial","label":"בוצע חלקי"},{"code":"none","label":"לא בוצע"}]
 }

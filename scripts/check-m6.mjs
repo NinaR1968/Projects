@@ -96,7 +96,7 @@ if (flow === 'prepare' || flow === 'verify') {
     && r?.days_logged === total - 1, `${r?.days_logged}/${r?.days_total}`);
   report('a cycle that is not 7 days: planned is null', r?.workouts?.planned === null, JSON.stringify(r?.workouts));
   report('no feedback: feedback_received false, and the update still ran', r?.feedback_received === false && !closed.feedback
-    && next?.menu?.meals?.length === 5 && next?.training_plan?.categories?.length === 6);
+    && next?.menu?.meals?.length === 5 && next?.training_plan?.categories?.length === 7);
   report('summary text up to 600 characters', typeof r?.summary_text === 'string' && r.summary_text.length > 0 && r.summary_text.length <= 600);
   done();
 }
@@ -191,7 +191,10 @@ const c4 = (await cyclesOf(u4.id)).at(-1);
 if (c4.cycle_end >= today) {
   const count = (await cyclesOf(u4.id)).length;
   report('demo4 close before the end: cycle_not_finished', is(await ask({ action: 'close_cycle', cycle_id: c4.id }, u4.token), 409, 'cycle_not_finished'));
-  report('demo4 feedback before the end: cycle_not_finished', is(await ask({ action: 'save_feedback', cycle_id: c4.id, training: 'x' }, u4.token), 409, 'cycle_not_finished'));
+  // From M8 (ADR-18) feedback is allowed during the cycle; it is saved and then cleared again here.
+  const fb4 = await ask({ action: 'save_feedback', cycle_id: c4.id, training: 'x' }, u4.token);
+  report('demo4 feedback during the cycle is saved (ADR-18)', fb4.status === 200 && fb4.body?.data?.feedback?.training === 'x');
+  await ask({ action: 'save_feedback', cycle_id: c4.id, training: '', menu: '' }, u4.token);
   report('no row was added for demo4', (await cyclesOf(u4.id)).length === count);
 } else {
   console.log('NOTE  demo4\'s latest cycle has ended: cycle_not_finished is checked in tests/close.test.mjs only.');
@@ -234,8 +237,8 @@ const profile2 = (await ask({ action: 'get_profile' }, u2.token)).body.data;
 const target = Math.round(targetsFor({ ...profile2, height_cm: Number(profile2.height_cm) }, 81.4, today, lists).calorie_target);
 report('the next cycle runs Sunday to Saturday of this week', Boolean(next2) && next2.cycle_end === addDays(next2.cycle_start, 6),
   next2 ? `${next2.cycle_start}..${next2.cycle_end}` : 'missing');
-report('the new plan: 5 meals, 6 categories, target from the latest weight (81.4)', next2?.menu?.meals?.length === 5
-  && next2.training_plan.categories.length === 6 && next2.menu.calorie_target === target, `${next2?.menu?.calorie_target} vs ${target}`);
+report('the new plan: 5 meals, 7 categories (with stretching), target from the latest weight (81.4)', next2?.menu?.meals?.length === 5
+  && next2.training_plan.categories.length === 7 && next2.menu.calorie_target === target, `${next2?.menu?.calorie_target} vs ${target}`);
 report('the report: summary up to 600 characters, feedback received', closed2.report?.summary_text?.length > 0
   && closed2.report.summary_text.length <= 600 && closed2.report.feedback_received === true);
 report('feedback after closing: cycle_closed', is(await ask({ action: 'save_feedback', cycle_id: c2.id, training: 'x' }, u2.token), 409, 'cycle_closed'));

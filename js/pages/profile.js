@@ -18,14 +18,14 @@ import {
 const STEPS = [
   { name: 'פרטים אישיים', fields: ['name', 'sex', 'birth_date', 'height_cm', 'weight_kg'] },
   { name: 'מדידות', fields: ['body_type', 'waist_cm', 'arm_cm', 'leg_cm'] },
-  { name: 'העדפות ומטרות', fields: ['diet_preferences', 'fitness_level', 'workouts_per_week', 'goal'] },
+  { name: 'העדפות ומטרות', fields: ['diet_preferences', 'fitness_level', 'workouts_per_week', 'goal', 'preferred_hours'] },
   { name: 'סקירה ואישור', fields: [] },
 ];
 
 const FIELD_NAMES = [...new Set(STEPS.flatMap((s) => s.fields))];
 const measureText = (v) => (v === '' || v === 0 ? 'לא הוזן' : `${v} ס"מ`);
 // Required fields get a red asterisk on their label.
-const OPTIONAL_FIELDS = new Set(['waist_cm', 'arm_cm', 'leg_cm']);
+const OPTIONAL_FIELDS = new Set(['waist_cm', 'arm_cm', 'leg_cm', 'preferred_hours']);
 const SEX_LABELS = [{ code: 'female', label: 'אישה' }, { code: 'male', label: 'גבר' }];
 
 // Browsers show their own format in a native date field, so birth date is typed as dd/mm/yyyy (DESIGN).
@@ -120,6 +120,8 @@ async function start() {
     fitness_level: profile?.fitness_level ?? '',
     workouts_per_week: profile?.workouts_per_week ?? '',
     goal: profile?.goal ?? '',
+    // Optional (M8): one hour, kept as a list. Empty = no workout reminder.
+    preferred_hours: Array.isArray(profile?.preferred_hours) ? profile.preferred_hours.slice(0, 1) : [],
   };
 
   let birthText = formatBirthDate(draft.birth_date);
@@ -247,6 +249,14 @@ async function start() {
         onChange: (v) => { draft.workouts_per_week = toNumber(v); },
       }))),
       goals,
+      withError('preferred_hours', selectField({
+        label: 'שעת אימון מועדפת (לא חובה)',
+        value: draft.preferred_hours[0] ?? '',
+        emptyLabel: 'ללא',
+        options: lists.preferred_hours.map((h) => ({ code: h, label: h })),
+        hint: 'לפי השעה הזו נשלחת תזכורת אימון במייל',
+        onChange: (v) => { draft.preferred_hours = v ? [v] : []; },
+      })),
     ];
   };
 
@@ -306,6 +316,7 @@ async function start() {
         ['רמת כושר', labelOf(lists.fitness_levels, draft.fitness_level)],
         ['אימונים בשבוע', draft.workouts_per_week],
         ['מטרה', labelOf(lists.goals, draft.goal)],
+        ['שעת אימון מועדפת', draft.preferred_hours[0] ?? 'לא נבחרה'],
       ]),
       hasPlan ? null : consentBox(),
     ];

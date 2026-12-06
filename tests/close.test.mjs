@@ -129,7 +129,8 @@ test('a valid close: report, summary and the next cycle from the latest Sunday',
   assert.equal(report.feedback_received, true);
   assert.equal(report.summary_text, 'סיכום קצר של השבוע.');
   assert.equal(menu.meals.length, 5);
-  assert.equal(plan.categories.length, 6);
+  assert.equal(plan.categories.length, 7);
+  assert.equal(plan.categories.at(-1).category, 'stretching');
   assert.equal(menu.calorie_target, Math.round(targetsFor({ ...savedProfile, height_cm: 178 }, 81.4, '2026-11-03', lists).calorie_target));
   assert.equal(out.closed.report, report);
   assert.equal(out.next.id, NEXT_ID);

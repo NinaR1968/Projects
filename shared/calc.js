@@ -29,6 +29,34 @@ export function bmi(weightKg, heightCm) {
 
 export const MIN_BMI_FOR_LOSS = 18.5;
 
+// WHO adult classes, as words (never color only).
+export function bmiClass(bmiValue) {
+  if (bmiValue < 18.5) return 'תת-משקל';
+  if (bmiValue < 25) return 'תקין';
+  if (bmiValue < 30) return 'עודף משקל';
+  return 'השמנה';
+}
+
+// Estimated calories burned by the reported categories (data/met.json). Net of rest, which BMR already counts.
+export function workoutBurn(categories, weightKg, met) {
+  return categories.reduce((sum, code) => {
+    const c = met.categories[code];
+    return c ? sum + (c.met - 1) * weightKg * (c.minutes / 60) : sum;
+  }, 0);
+}
+
+// A day without training: BMR × the sedentary factor.
+export const REST_FACTOR = 1.2;
+export const restingDay = (bmrValue) => bmrValue * REST_FACTOR;
+
+// "Balance by the actual workout": calories in minus a day at rest and the estimated burn.
+// null when the day has no workout report (and so no estimate) or no food.
+export function actualBalance(log) {
+  const e = log?.workout?.estimate;
+  if (!e || log.calories_in === null || log.calories_in === undefined) return null;
+  return log.calories_in - (e.rest_kcal + e.burn_kcal);
+}
+
 export function calorieTarget(goal, sex, tdeeValue, bmiValue) {
   let target = tdeeValue;
   if (goal === 'lose_weight' && bmiValue >= MIN_BMI_FOR_LOSS) target = tdeeValue - 400;
@@ -97,6 +125,12 @@ export function validateProfile(f, lists, today) {
   else if (f.goal === 'lose_weight' && isNum(f.weight_kg) && isNum(f.height_cm)
     && bmi(f.weight_kg, f.height_cm) < MIN_BMI_FOR_LOSS) {
     errors.goal = 'goal_blocked';
+  }
+
+  // Optional (M8): an empty list, or one hour from lists.preferred_hours.
+  const hours = f.preferred_hours ?? [];
+  if (!Array.isArray(hours) || hours.length > 1 || hours.some((h) => !lists.preferred_hours.includes(h))) {
+    errors.preferred_hours = 'invalid';
   }
   return errors;
 }

@@ -380,6 +380,31 @@ input.date-native { position: absolute; inset: 0; width: 100%; height: 100%; min
 .week-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; border: 1px solid var(--gray-100); border-radius: 12px; text-align: center; font-weight: 500; }
 .chart svg { display: block; width: 100%; height: auto; direction: ltr; }
 .chart-axis { font-size: 11px; fill: var(--gray-600); }
+.chart-full { position: relative; height: 220px; direction: ltr; margin-block: 8px; }
+.tiles-2 > .metric:nth-child(3) { grid-column: 1 / -1; }
+.estimate-lines { margin-top: 8px; border-top: 1px solid var(--gray-100); padding-top: 8px; }
+.estimate-lines p { margin: 2px 0; }
+.period-range { text-align: center; font-weight: 500; border: 1px solid var(--gray-100); border-radius: 12px; padding: 10px; margin: 0; }
+
+/* A tooltip above each feedback field: on hover, and on focus for phones and keyboard. */
+.fb-field { position: relative; }
+.fb-tip {
+  position: absolute; inset-inline: 0; bottom: 100%; margin-bottom: 6px; z-index: 5;
+  background: var(--charcoal); color: var(--white); font-size: 14px; line-height: 1.5;
+  padding: 10px 12px; border-radius: 8px; box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; transition: opacity .15s;
+}
+.fb-tip::after {
+  content: ''; position: absolute; top: 100%; inset-inline-start: 24px;
+  border: 6px solid transparent; border-top-color: var(--charcoal);
+}
+.fb-field:hover .fb-tip, .fb-field:focus-within .fb-tip { opacity: 1; visibility: visible; }
+
+/* Tabs (M8): the chosen tab is bold and underlined, not only colored. */
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--gray-100); margin-bottom: 12px; }
+.tab { min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; color: var(--gray-600); cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--charcoal); font-weight: 700; border-bottom-color: var(--deep-sage); }
+.tab:focus-visible { outline: 3px solid var(--deep-sage); outline-offset: -3px; }
 .row-between { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .big-value { font-size: 24px; font-weight: 700; }
 .dots { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -96,8 +96,9 @@ if (!u5) {
 } else {
   report('demo5: exactly one cycle', rows5.length === 1, `${rows5.length}`);
   const c = rows5[0];
-  report('demo5: 5 meals and 6 categories', c.menu.meals.length === lists.meal_slots.length
-    && c.training_plan.categories.length === lists.training_categories.length);
+  // Plans from before M8 have 6 categories; new ones also have stretching (7).
+  report('demo5: 5 meals and 6 or 7 categories', c.menu.meals.length === lists.meal_slots.length
+    && [6, 7].includes(c.training_plan.categories.length));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nAll checks passed');

@@ -45,6 +45,7 @@ export const CATEGORY_INFO = {
   abs: { img: 'images/abs.jpg', alt: 'אימון בטן', text: 'חיזוק שרירי בטן' },
   shoulders: { img: 'images/shoulders.jpg', alt: 'אימון כתפיים', text: 'חיזוק כתפיים' },
   back: { img: 'images/back.jpg', alt: 'אימון גב', text: 'חיזוק שרירי גב' },
+  stretching: { img: 'images/stretching.jpg', alt: 'גבר ואישה מותחים את הרגליים בישיבה על מזרן', text: 'גמישות ושחרור בסוף האימון' },
 };
 
 export const SAFETY_TEXT = 'המידע באפליקציה הוא כללי ואינו ייעוץ רפואי או תזונתי. אם יש לך מצב רפואי, הריון, אלרגיה או רגישות, יש להתייעץ עם איש מקצוע לפני שמתחילים.';
@@ -170,10 +171,12 @@ function openPicker(select, label) {
 const OPEN_KEYS = ['Enter', ' ', 'F4'];
 
 // options: { code, label, disabled? }
-export function selectField({ label, value, options, onChange }) {
+export function selectField({
+  label, value, options, onChange, emptyLabel = 'בחירת אפשרות', hint,
+}) {
   const id = nextId('f');
   const select = el('select', { id, onChange: (e) => onChange(e.target.value) },
-    el('option', { value: '', selected: !value }, 'בחירת אפשרות'),
+    el('option', { value: '', selected: !value }, emptyLabel),
     options.map((o) => el('option', {
       value: o.code, selected: String(o.code) === String(value), disabled: o.disabled,
     }, o.label)));
@@ -188,6 +191,11 @@ export function selectField({ label, value, options, onChange }) {
     e.preventDefault();
     openPicker(select, label);
   });
+  if (hint) {
+    const hintId = nextId('h');
+    select.setAttribute('aria-describedby', hintId);
+    return el('div', { class: 'field' }, el('label', { for: id }, label), select, el('p', { class: 'hint', id: hintId }, hint));
+  }
   return el('div', { class: 'field' }, el('label', { for: id }, label), select);
 }
 

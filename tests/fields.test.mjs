@@ -25,13 +25,21 @@ const valid = () => ({
 
 const errorsOf = (changes) => cleanProfile({ ...valid(), ...changes }, lists, today).fields ?? {};
 
-test('a valid profile keeps only the 13 wizard fields', () => {
+test('a valid profile keeps only the 14 wizard fields', () => {
   const { profile, fields } = cleanProfile({
     ...valid(), role: 'admin', baseline: { weight_kg: 1 }, id: 'someone-else', action: 'save_profile',
   }, lists, today);
   assert.equal(fields, undefined);
   assert.equal(profile.name, 'דנה');
-  assert.deepEqual(Object.keys(profile).sort(), Object.keys(valid()).sort());
+  assert.deepEqual(Object.keys(profile).sort(), [...Object.keys(valid()), 'preferred_hours'].sort());
+  assert.deepEqual(profile.preferred_hours, []);
+});
+
+test('preferred_hours: empty or one hour from the list (M8)', () => {
+  assert.deepEqual(cleanProfile({ ...valid(), preferred_hours: ['18:00'] }, lists, today).profile.preferred_hours, ['18:00']);
+  for (const bad of [['18:30'], ['05:00'], ['18:00', '19:00'], '18:00', [18]]) {
+    assert.equal(cleanProfile({ ...valid(), preferred_hours: bad }, lists, today).fields?.preferred_hours, 'invalid', JSON.stringify(bad));
+  }
 });
 
 test('age 17 and 71 are rejected, 18 and 70 pass', () => {

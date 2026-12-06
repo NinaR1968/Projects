@@ -80,7 +80,7 @@ test('cleanDaily: each rule gives its code', () => {
     [{ workout: { status: 'done' } }, 'workout', 'invalid'],
     [{ workout: { status: 'partial', categories: [] } }, 'workout', 'no_category'],
     [{ workout: { status: 'partial' } }, 'workout', 'no_category'],
-    [{ workout: { status: 'partial', categories: ['stretching'] } }, 'workout', 'invalid'],
+    [{ workout: { status: 'partial', categories: ['yoga'] } }, 'workout', 'invalid'],
     [{ checked_slots: ['brunch'] }, 'checked_slots', 'invalid'],
     [{ checked_slots: ['lunch', 'lunch'] }, 'checked_slots', 'invalid'],
     [{ extra_items: [{ food_id: 'not-a-food', grams: 100 }] }, 'extra_items', 'invalid'],
@@ -114,9 +114,18 @@ test('getDaily: no plan gives menu null; a future date is rejected', async () =>
 test('saveDaily: full saves every plan category, none saves an empty list', async () => {
   const store = fakeStore();
   const full = await saveDaily('u1', { date: today, workout: { status: 'full', categories: [] } }, deps(store));
-  assert.deepEqual(full.log.workout, { status: 'full', categories: allCategories });
+  // By hand, 72 kg: aerobic (5−1)×72×0.5 = 144, five strength (3.5−1)×72/6 = 30 each, stretching 1.3×72/6 = 15.6
+  // → 309.6. Rest: BMR 1410.25 × 1.2 = 1692.3.
+  assert.deepEqual(full.log.workout, {
+    status: 'full', categories: allCategories, estimate: { burn_kcal: 310, rest_kcal: 1692 },
+  });
+  assert.equal(full.balance.burn, 310);
+  assert.equal(full.balance.actual, full.log.calories_in - (1692 + 310));
   const none = await saveDaily('u1', { date: today, workout: { status: 'none', categories: ['legs'] } }, deps(store));
-  assert.deepEqual(none.log.workout, { status: 'none', categories: [] });
+  assert.deepEqual(none.log.workout, { status: 'none', categories: [], estimate: { burn_kcal: 0, rest_kcal: 1692 } });
+  const noReport = await saveDaily('u1', { date: today, workout: null }, deps(store));
+  assert.equal(noReport.log.workout, null);
+  assert.equal(noReport.balance.actual, null);
   assert.equal(store.rows.size, 1);
 });
 

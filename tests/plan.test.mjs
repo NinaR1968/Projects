@@ -226,6 +226,10 @@ test('summary_text is required only for close_cycle', () => {
   assert.equal(planProblem(out, sentFoods, sent, lists, { needSummary: true }), 'summary_text');
   assert.equal(planProblem({ ...out, summary_text: 'א'.repeat(601) }, sentFoods, sent, lists, { needSummary: true }), 'summary_text');
   assert.equal(planProblem({ ...out, summary_text: 'סיכום' }, sentFoods, sent, lists, { needSummary: true }), null);
+  // M8: the summary seen with Arabic letters inside a Hebrew word ("מאزان") is rejected; TDEE, BMI and −575 are fine.
+  assert.equal(planProblem({ ...out, summary_text: 'עם מאزان קלורי של -575.' }, sentFoods, sent, lists, { needSummary: true }), 'summary_text');
+  assert.equal(planProblem({ ...out, summary_text: 'Привет' }, sentFoods, sent, lists, { needSummary: true }), 'summary_text');
+  assert.equal(planProblem({ ...out, summary_text: 'מאזן של −575 מול TDEE של 1880, BMI 25.7 (גרעון).' }, sentFoods, sent, lists, { needSummary: true }), null);
   assert.equal(input.task, 'generate_plan');
   assert.deepEqual([input.progress, input.feedback, input.previous_plan], [null, null, null]);
   assert.doesNotMatch(systemInstruction(), /close_cycle/);

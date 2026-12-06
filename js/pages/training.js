@@ -7,7 +7,11 @@ import {
   CATEGORY_INFO, clear, el, expandable, fatalCard, loadingIndicator, noPlanCard,
 } from '../ui.js';
 
-const exerciseLine = (e, name) => (e.minutes ? `${e.minutes} דקות ${name}` : `${e.sets}x${e.reps} ${name}`);
+const exerciseLine = (e, name) => {
+  if (e.minutes) return `${e.minutes} דקות ${name}`;
+  if (e.seconds) return `${e.seconds} שניות ${name}`;
+  return `${e.sets}x${e.reps} ${name}`;
+};
 
 async function render(main) {
   main.replaceChildren(loadingIndicator());
@@ -42,6 +46,7 @@ async function render(main) {
         // Aerobic is one 30-minute activity per workout, chosen by the user (ADR-5).
         el('div', {},
           c.category === 'aerobic' ? el('p', {}, 'בכל אימון: 30 דקות של אחת מהפעילויות') : null,
+          c.category === 'stretching' ? el('p', {}, 'בסוף כל אימון. במתיחה של צד אחד, לכל צד') : null,
           el('ul', { class: 'line-list', 'aria-label': `תרגילי ${name}` }, shown.map((e) => el('li', {},
             el('span', {}, c.category === 'aerobic'
               ? exercisesById.get(e.exercise_id).name

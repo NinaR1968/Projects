@@ -104,7 +104,7 @@ if (row) {
     `${row.cycle_start}..${row.cycle_end}`);
   report('report and feedback are empty', row.report === null && row.feedback === null);
   report('5 meals, in slot order', JSON.stringify(row.menu.meals.map((m) => m.slot)) === JSON.stringify(lists.meal_slots.map((m) => m.code)));
-  report('6 categories, in order', JSON.stringify(row.training_plan.categories.map((c) => c.category))
+  report('7 categories (with stretching), in order', JSON.stringify(row.training_plan.categories.map((c) => c.category))
     === JSON.stringify(lists.training_categories.map((c) => c.code)));
   const text = JSON.stringify([row.menu, row.training_plan]);
   report('no dates inside the menu or the plan', !/\d{4}-\d{2}-\d{2}/.test(text));

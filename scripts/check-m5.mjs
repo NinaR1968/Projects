@@ -66,8 +66,9 @@ const u4 = await logIn('demo4@example.com');
 const profile4 = (await ask({ action: 'get_profile' }, u4.token)).body.data;
 const daily4 = await ask({ action: 'get_daily', date: D1 }, u4.token);
 const { menu, categories } = daily4.body?.data ?? {};
-report('demo4 get_daily: menu and 6 categories of the active plan', daily4.status === 200 && menu?.meals?.length === 5
-  && categories?.length === 6);
+// Plans from before M8 have 6 categories; new ones also have stretching (7).
+report('demo4 get_daily: menu and the 6 or 7 categories of the active plan', daily4.status === 200 && menu?.meals?.length === 5
+  && [6, 7].includes(categories?.length));
 
 const earlier = await admin.from('daily_logs').select('log_date').eq('user_id', u4.id).lt('log_date', D1);
 report('demo4 has no day before 1.9 (the profile weight is the fallback)', !earlier.error && earlier.data.length === 0);
@@ -96,7 +97,9 @@ const pick = (slot) => menu.meals.find((m) => m.slot === slot).items.map(({ food
 const expectedItems = [...pick('breakfast'), ...pick('lunch'), extra];
 const manualTdee = (w, date) => Math.round(tdee({ ...profile4, height_cm: Number(profile4.height_cm) }, w, date, lists));
 report('day 1 save: 200', s1.status === 200, s1.body?.error?.code ?? '');
-report('full saves the 6 plan categories', JSON.stringify(log1?.workout) === JSON.stringify({ status: 'full', categories }));
+// M8 adds an estimate to the workout; here only status and categories are compared.
+const plainWorkout = (w) => w && { status: w.status, categories: w.categories };
+report('full saves the plan categories', JSON.stringify(plainWorkout(log1?.workout)) === JSON.stringify({ status: 'full', categories }));
 report('checked meals are copied from the menu, the extra under "extra"', JSON.stringify(log1?.meals.map((m) => [m.slot, m.source]))
   === JSON.stringify([['breakfast', 'plan'], ['lunch', 'plan'], ['extra', 'manual']])
   && canon(log1.meals.flatMap((m) => m.items)) === canon(expectedItems));
@@ -113,14 +116,14 @@ const s2 = await ask({
   checked_slots: ['dinner'], extra_items: [],
 }, u4.token);
 const log2 = s2.body?.data?.log;
-report('partial saves the marked categories', JSON.stringify(log2?.workout) === JSON.stringify({ status: 'partial', categories: ['legs', 'abs'] }));
+report('partial saves the marked categories', JSON.stringify(plainWorkout(log2?.workout)) === JSON.stringify({ status: 'partial', categories: ['legs', 'abs'] }));
 report('TDEE on day 2 uses the day weight', log2?.tdee === manualTdee(70, D2));
 report('day 2 yesterday = the balance of day 1', s2.body?.data?.balance?.yesterday === log1.calories_in - log1.tdee);
 
 // Day 3: no weight, so the last weight up to that day (70). Not done.
 const s3 = await ask({ action: 'save_daily', date: D3, workout: { status: 'none', categories: [] } }, u4.token);
 const log3 = s3.body?.data?.log;
-report('none saves an empty category list', JSON.stringify(log3?.workout) === JSON.stringify({ status: 'none', categories: [] }));
+report('none saves an empty category list', JSON.stringify(plainWorkout(log3?.workout)) === JSON.stringify({ status: 'none', categories: [] }));
 report('TDEE on day 3 uses the last weight entered (70)', log3?.tdee === manualTdee(70, D3));
 
 // Saving day 2 again replaces it.

@@ -3,11 +3,12 @@ import lists from '../data/lists.json' with { type: 'json' };
 import { ageOn } from '../shared/calc.js';
 import { todayIL } from '../shared/dates.js';
 import { getUserId } from '../lib/auth.js';
+import { AUTOMATION_ACTIONS, automationAllowed } from '../lib/automation.js';
 import { closeCycle, generatePlan } from '../lib/cycle.js';
 import { getDaily, saveDaily } from '../lib/daily.js';
 import { cleanProfile } from '../lib/fields.js';
 import { ApiError, sendError, sendOk } from '../lib/http.js';
-import { getReport, saveFeedback } from '../lib/report.js';
+import { getProgress, getReport, saveFeedback } from '../lib/report.js';
 import {
   getProfile, insertProfile, listCycles, updateProfile,
 } from '../lib/store.js';
@@ -48,6 +49,7 @@ const ACTIONS = {
   get_daily: getDaily,
   save_daily: saveDaily,
   get_report: getReport,
+  get_progress: getProgress,
   save_feedback: saveFeedback,
   close_cycle: closeCycle,
 };
@@ -65,6 +67,16 @@ export default async function handler(req, res) {
   try {
     if (req.method !== 'POST') return sendError(res, 405, 'method_not_allowed');
     if (Number(req.headers['content-length']) > MAX_BODY_BYTES) return sendError(res, 413, 'too_large');
+
+    // n8n (M8, ADR-14): a secret header instead of a user token, and only the automation actions.
+    const secret = req.headers['x-automation-secret'];
+    if (secret !== undefined) {
+      if (!automationAllowed(secret)) return sendError(res, 401, 'unauthorized');
+      const body = readBody(req);
+      const auto = body && Object.hasOwn(AUTOMATION_ACTIONS, body.action) ? AUTOMATION_ACTIONS[body.action] : null;
+      if (!auto) return sendError(res, 400, 'bad_request');
+      return sendOk(res, await auto(body));
+    }
 
     const userId = await getUserId(req);
     if (!userId) return sendError(res, 401, 'unauthorized');

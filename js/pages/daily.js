@@ -28,8 +28,15 @@ function balanceCard(b) {
     el('h2', { id: 'bal' }, 'מאזן קלוריות'),
     el('div', { class: 'balance-grid' },
       balanceBlock('היום', b.today, b.yesterday === null),
-      b.yesterday === null ? null : balanceBlock('אתמול', b.yesterday)));
+      b.yesterday === null ? null : balanceBlock('אתמול', b.yesterday)),
+    b.actual === null || b.actual === undefined ? null : el('div', { class: 'estimate-lines' },
+      el('p', { class: 'small' }, `שריפה מוערכת באימון: ${num(b.burn)} קלוריות`),
+      el('p', { class: 'small' }, 'מאזן לפי האימון בפועל: ',
+        el('span', { class: 'num-ltr' }, signedText(b.actual)), ` ${balanceWord(b.actual)} (הערכה)`)));
 }
+
+const signedText = (n) => (n > 0 ? `+${num(n)}` : n < 0 ? `−${num(Math.abs(n))}` : '0');
+const balanceWord = (n) => (n > 0 ? 'עודף' : n < 0 ? 'גרעון' : 'מאוזן');
 
 async function start() {
   const frame = await initPage({ title: 'עדכון יומי', active: 'daily', greet: true });
