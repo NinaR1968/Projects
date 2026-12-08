@@ -8,7 +8,7 @@ import { getLists, labelOf } from '../data.js';
 import { icon } from '../icons.js';
 import { errorMessage } from '../messages.js';
 import {
-  initPage, isDeletingAccount, leave, setLeaveGuard,
+  initPage, isDeletingAccount, setLeaveGuard,
 } from '../nav.js';
 import {
   choiceGroup, clear, el, fieldErrorText, generatePlanIn, loadingIndicator, noPlanCard, selectField, setFieldError,
@@ -85,13 +85,6 @@ async function start() {
     title: 'הזנת נתונים',
     active: null,
     requireProfile: false,
-    onBack: () => {
-      if (step > 0) {
-        step -= 1;
-        errors = {};
-        render();
-      } else if (frame?.profile) leave(() => history.back());
-    },
   });
   if (!frame) return;
   const { main, showNav } = frame;
@@ -466,9 +459,17 @@ async function start() {
       class: 'btn btn-primary', type: 'button', disabled: busy,
     }, last ? saveLabel : 'המשך');
     primary.addEventListener('click', () => (last ? save(primary, true) : nextStep()));
-
-    const headerBack = document.querySelector('.screen-header .icon-btn[aria-label="חזרה"]');
-    if (headerBack) headerBack.hidden = step === 0 && !profile;
+    // "הקודם" goes back one wizard step; there is none on the first step.
+    const prev = step > 0
+      ? el('button', {
+        class: 'btn btn-outline', type: 'button', disabled: busy,
+        onClick: () => {
+          step -= 1;
+          errors = {};
+          render();
+        },
+      }, 'הקודם')
+      : null;
 
     clear(main);
     main.classList.add('wizard');
@@ -477,7 +478,7 @@ async function start() {
       el('section', { class: 'card', 'aria-labelledby': 'step-title' },
         el('h2', { id: 'step-title', class: 'sr-only' }, STEPS[step].name),
         body.filter(Boolean)),
-      el('div', { class: 'wizard-footer' }, statusBox, primary),
+      el('div', { class: 'wizard-footer' }, statusBox, el('div', { class: 'wizard-actions' }, prev, primary)),
     );
   }
 

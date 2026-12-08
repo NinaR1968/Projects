@@ -2,6 +2,7 @@
 import lists from '../data/lists.json' with { type: 'json' };
 import { ageOn } from '../shared/calc.js';
 import { todayIL } from '../shared/dates.js';
+import { ADMIN_ACTIONS } from '../lib/admin.js';
 import { getUserId } from '../lib/auth.js';
 import { AUTOMATION_ACTIONS, automationAllowed } from '../lib/automation.js';
 import { closeCycle, generatePlan } from '../lib/cycle.js';
@@ -10,15 +11,18 @@ import { cleanProfile } from '../lib/fields.js';
 import { ApiError, sendError, sendOk } from '../lib/http.js';
 import { getProgress, getReport, saveFeedback } from '../lib/report.js';
 import {
-  getProfile, insertProfile, listCycles, updateProfile,
+  getProfile, getRole, insertProfile, listCycles, updateProfile,
 } from '../lib/store.js';
 
 const MAX_BODY_BYTES = 10 * 1024;
 
 const withAge = (profile) => (profile ? { ...profile, age: ageOn(profile.birth_date, todayIL()) } : null);
 
+// is_admin only decides whether the menu shows "דשבורד מנהל" (ADR-19). The role itself never leaves the server,
+// and every admin action checks it again.
 async function getProfileAction(userId) {
-  return withAge(await getProfile(userId));
+  const [profile, role] = await Promise.all([getProfile(userId), getRole(userId)]);
+  return profile ? { ...withAge(profile), is_admin: role === 'admin' } : null;
 }
 
 async function saveProfile(userId, body) {
@@ -52,6 +56,7 @@ const ACTIONS = {
   get_progress: getProgress,
   save_feedback: saveFeedback,
   close_cycle: closeCycle,
+  ...ADMIN_ACTIONS,
 };
 
 function readBody(req) {

@@ -60,7 +60,9 @@ function askDeleteAccount() {
   });
   dialog.append(
     el('h2', { id: 'delete-title' }, 'למחוק את החשבון?'),
-    el('p', {}, 'החשבון וכל הנתונים שלך יימחקו: הפרופיל, התכניות, הדיווחים והדוחות. ', el('strong', {}, 'אי אפשר לבטל את המחיקה.')),
+    // ADR-21: the identifying details go; the training data stays without them, for statistics only.
+    el('p', {}, 'החשבון והפרטים המזהים שלך יימחקו: האימייל, השם ותאריך הלידה. ',
+      'נתוני האימונים והדיווחים יישמרו בלי שום פרט מזהה, לסטטיסטיקה בלבד. ', el('strong', {}, 'אי אפשר לבטל את המחיקה.')),
     el('div', { class: 'stack' }, errorBox, confirm, cancel),
   );
   document.body.append(dialog);
@@ -94,10 +96,13 @@ function bottomNav(active) {
 }
 
 // greeting: an optional personal line under the title, such as "שלום נינה".
-function screenHeader(title, onBack, greeting) {
+// isAdmin adds "דשבורד מנהל" (M9). It is hidden on a narrow screen by CSS: the admin screen is for a computer only.
+// homeLink makes the logo a link to the daily update.
+function screenHeader(title, greeting, isAdmin, homeLink) {
   const userBtn = el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'תפריט משתמש' }, icon('user'));
   const menu = el('div', { class: 'popover user-menu' },
     guardedLink({ class: 'menu-item', href: 'profile.html' }, 'הנתונים שלי'),
+    isAdmin ? guardedLink({ class: 'menu-item menu-admin', href: 'admin.html' }, 'דשבורד מנהל') : null,
     el('button', { class: 'menu-item', type: 'button', onClick: () => leave(logOut) }, 'יציאה'),
     el('button', { class: 'menu-item menu-danger', type: 'button', onClick: askDeleteAccount }, 'מחיקת החשבון'));
   popover(userBtn, menu);
@@ -106,26 +111,22 @@ function screenHeader(title, onBack, greeting) {
     menu.hidden = true;
     userBtn.setAttribute('aria-expanded', 'false');
   });
-  const back = onBack === null
-    ? el('span')
-    : el('button', {
-      class: 'icon-btn',
-      type: 'button',
-      'aria-label': 'חזרה',
-      onClick: onBack ?? (() => leave(() => {
-        if (history.length > 1) history.back();
-        else location.href = 'daily.html';
-      })),
-    }, icon('right'));
+  // The app logo takes the right-hand corner (there is no back arrow: the bottom nav moves between screens).
+  // Where there is no bottom nav (the admin screen), the logo is a link back to the daily update.
+  const logoImg = (alt) => el('img', { class: 'header-logo', src: 'images/logo.png', alt, width: '36', height: '36' });
+  const logo = homeLink
+    ? guardedLink({ class: 'header-logo-link', href: 'daily.html' }, logoImg('חזרה לעדכון היומי'))
+    : logoImg('');
   const heading = greeting
     ? el('div', { class: 'screen-title' }, el('h1', {}, title), el('p', { class: 'greeting' }, greeting))
     : el('h1', {}, title);
-  return el('header', { class: 'screen-header' }, back, heading, userBtn, menu);
+  return el('header', { class: 'screen-header' }, logo, heading, userBtn, menu);
 }
 
 // Builds the frame and returns { main, profile, showNav }. Redirects when not signed in or with no profile.
+// nav: false leaves out the bottom nav (the admin screen, which is not part of the user's flow).
 export async function initPage({
-  title, active, requireProfile = true, onBack, greet = false,
+  title, active, requireProfile = true, greet = false, nav = true,
 }) {
   if (!(await requireSession())) return null;
   const app = document.getElementById('app');
@@ -142,12 +143,12 @@ export async function initPage({
   }
   const main = el('main', { id: 'main', tabindex: '-1' });
   const name = profile?.name?.trim();
-  app.replaceChildren(screenHeader(title, onBack, greet && name ? `שלום ${name}` : null), main);
+  app.replaceChildren(screenHeader(title, greet && name ? `שלום ${name}` : null, profile?.is_admin === true, !nav), main);
 
   // The nav is shown only to a user who already has a profile (DESIGN, bottom nav).
   let navShown = false;
   const showNav = () => {
-    if (navShown) return;
+    if (navShown || !nav) return;
     navShown = true;
     document.body.classList.add('has-nav');
     app.append(bottomNav(active));

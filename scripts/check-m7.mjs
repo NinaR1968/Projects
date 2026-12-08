@@ -1,6 +1,7 @@
 // M7 checks for account deletion and user separation (spec/plans/milestone-7.md, 5.1). No Gemini call.
 // Run: node --env-file=.env.local --env-file=.env.demo.local scripts/check-m7.mjs http://localhost:3000
-// Two temporary users are created and deleted. The demo users are only read.
+// Two temporary users are created and deleted. The demo users are only read. A deleted account keeps an anonymous
+// profile with its rows (ADR-21); the check removes the temporary users' rows at the end.
 import { randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../js/config.js';
@@ -112,7 +113,13 @@ try {
   report('delete with A token: ok', del.status === 200 && del.body?.ok === true, `HTTP ${del.status}`);
   report('A is gone from auth', !(await authUserExists(a.id)));
   const countsA = await rowCounts(a.id);
-  report('A has no rows in the three tables (cascade)', Object.values(countsA).every((n) => n === 0), JSON.stringify(countsA));
+  report('A keeps its rows in the three tables', Object.values(countsA).every((n) => n === 1), JSON.stringify(countsA));
+  const { data: kept } = await admin.from('profiles')
+    .select('status, deleted_at, signed_up_at, name, birth_date, birth_year, role, goal').eq('id', a.id).single();
+  report('A profile is marked deleted, without name or birth date',
+    kept?.status === 'deleted' && Boolean(kept.deleted_at) && Boolean(kept.signed_up_at) && kept.name === null
+      && kept.birth_date === null && kept.birth_year === 1990 && kept.role === 'user' && kept.goal === PROFILE.goal,
+    JSON.stringify(kept));
   const { error: signInError } = await publicClient().auth.signInWithPassword({ email: a.email, password: a.password });
   report('A cannot sign in any more', Boolean(signInError));
   const oldToken = await call('/api/ask', { token: a.token, body: { action: 'get_profile' } });
@@ -137,6 +144,10 @@ try {
   // Clean up anything a failure left behind. Only the temporary users are touched.
   for (const u of created) {
     if (await authUserExists(u.id)) await admin.auth.admin.deleteUser(u.id);
+    // The anonymous rows the deletion kept: a test user must not count in the dashboard.
+    // The logs and the cycles go with the profile (on delete cascade).
+    const { error } = await admin.from('profiles').delete().eq('id', u.id);
+    if (error) console.log(`Could not remove the rows of a temporary user: ${error.message}`);
   }
 }
 

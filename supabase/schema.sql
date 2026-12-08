@@ -1,4 +1,6 @@
 -- Three tables (ARCHITECTURE 3). Run first, in the Supabase SQL Editor. Safe to run again.
+-- Then policies.sql, and deleted-accounts.sql: it adds the status of a profile and keeps a deleted account's data
+-- without identifying details (it also removes the link from profiles to auth.users below).
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,

@@ -3,6 +3,7 @@ const ERRORS = {
   bad_request: 'הבקשה לא תקינה. אפשר לרענן את הדף ולנסות שוב.',
   invalid_fields: 'יש שדות שצריך לתקן.',
   unauthorized: 'צריך להתחבר מחדש.',
+  forbidden: 'אין לך הרשאה למסך הזה.',
   not_found: 'המחזור המבוקש לא נמצא.',
   method_not_allowed: 'הבקשה לא תקינה.',
   plan_exists: 'כבר קיימת תכנית.',

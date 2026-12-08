@@ -86,6 +86,7 @@ function render() {
 
   const main = el('main', { id: 'main', tabindex: '-1' },
     el('div', { class: 'login-title' }, el('h1', {}, 'ברוכים הבאים'), el('p', {}, 'לתכנית הכושר והתזונה שלך')),
+    el('img', { class: 'login-logo', src: 'images/logo.png', alt: 'הלוגו של כושר ותזונה', width: '96', height: '96' }),
     errorBox,
     googleBtn,
     el('p', { class: 'divider-or' }, el('span', {}, 'או')),
