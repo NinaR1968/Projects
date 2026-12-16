@@ -40,7 +40,9 @@ async function render(main) {
       const shown = c.exercises.filter((e) => exercisesById.has(e.exercise_id));
       return expandable(
         [
-          el('img', { src: info.img, alt: info.alt }),
+          el('img', {
+            src: info.img, alt: info.alt, width: '96', height: '96', loading: 'lazy',
+          }),
           el('span', { class: 'exp-title' }, el('strong', {}, name), el('span', { class: 'small muted' }, info.text)),
         ],
         // Aerobic is one 30-minute activity per workout, chosen by the user (ADR-5).

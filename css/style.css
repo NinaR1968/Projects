@@ -101,6 +101,11 @@ main:focus { outline: none; }
 .screen-title { text-align: center; min-width: 0; }
 .header-logo { display: block; width: 36px; height: 36px; justify-self: center; }
 .header-logo-link { justify-self: center; border-radius: 8px; }
+/* M10: logo and shopping cart side by side; the user button keeps to the far side. */
+.screen-header.has-cart { grid-template-columns: 88px 1fr 88px; }
+.screen-header.has-cart > .icon-btn { justify-self: end; }
+.header-start { display: flex; align-items: center; gap: 4px; }
+.header-start .header-logo, .header-start .header-logo-link { flex: none; margin-inline: 4px; }
 .greeting { margin: 0; font-size: 16px; font-weight: 600; color: var(--deep-sage); overflow-wrap: anywhere; }
 .screen-header .icon-btn[hidden] { display: inline-flex !important; visibility: hidden; }
 .icon-btn {
@@ -290,6 +295,9 @@ dl { margin: 0; display: flex; flex-direction: column; gap: 4px; }
 /* A field reached with Tab scrolls clear of the bar (and of the bottom nav). */
 html:has(.wizard) { scroll-padding-bottom: 88px; }
 html:has(.has-nav .wizard) { scroll-padding-bottom: calc(var(--nav-height) + 88px); }
+html:has(.daily-footer) { scroll-padding-bottom: 88px; }
+html:has(.has-nav .daily-footer) { scroll-padding-bottom: calc(var(--nav-height) + 88px); }
+.shopping-btn img { width: 36px; height: 36px; border-radius: 8px; }
 .wizard-actions .btn-outline { flex: 0 0 96px; width: 96px; }
 .wizard-actions .btn-primary { flex: 1; }
 
@@ -350,6 +358,19 @@ html:has(.has-nav .wizard) { scroll-padding-bottom: calc(var(--nav-height) + 88p
 .line-list li:last-child { border-bottom: 0; }
 .line-list .amount { flex: none; font-weight: 500; }
 
+/* ---- M10: meal swap, shopping list and install steps ---- */
+.install-steps { margin: 0 0 16px; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 8px; }
+.swap-controls { margin-top: 12px; gap: 8px; }
+.swapped-tag {
+  align-self: flex-start; margin-top: 2px; padding: 0 8px; border-radius: 999px;
+  background: var(--fresh-mint); color: var(--charcoal); font-size: 12px; font-weight: 500;
+}
+.shopping-dialog { width: min(440px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow-y: auto; }
+.shopping-dialog .btn { margin-top: 8px; }
+.shopping-list { margin-bottom: 12px; }
+.shopping-list .check-row { flex: 1; min-width: 0; }
+.shopping-list input:checked + span { text-decoration: line-through; color: var(--gray-600); }
+
 /* ---- Daily ---- */
 .date-bar {
   display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; border: 1px solid var(--gray-100); border-radius: 12px;
@@ -376,9 +397,20 @@ input.date-native { position: absolute; inset: 0; width: 100%; height: 100%; min
   width: 100%; padding: 10px 12px; min-height: 44px; border: 0; background: none; text-align: right; cursor: pointer; border-bottom: 1px solid var(--gray-100);
 }
 .search-results button:hover, .search-results button[aria-pressed='true'] { background: var(--success-bg); }
-.balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.balance-grid .solo { grid-column: 1 / -1; }
 .balance-value { font-size: 24px; font-weight: 700; color: var(--charcoal); direction: ltr; display: inline-block; }
+/* M10: three KPI cards under the date (day-kpi, apart from the admin dashboard's .kpi). */
+.day-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.day-kpis:focus { outline: none; }
+.day-kpi {
+  background: var(--white); border-radius: 12px; box-shadow: var(--shadow-sm); padding: 10px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; min-width: 0;
+}
+.day-kpi-label { font-size: 13px; font-weight: 600; line-height: 1.3; min-height: 2.6em; display: flex; align-items: center; }
+.day-kpi-value { font-size: 22px; font-weight: 700; color: var(--charcoal); direction: ltr; unicode-bidi: isolate; }
+.day-kpi-sub { font-size: 12px; color: var(--gray-600); line-height: 1.3; }
+/* M10: a balance that suits the goal is green, one that does not is red (with words for screen readers). */
+.tone-good { color: var(--success); font-weight: 700; }
+.tone-bad { color: var(--error); font-weight: 700; }
 
 /* ---- Reports ---- */
 .week-bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; border: 1px solid var(--gray-100); border-radius: 12px; text-align: center; font-weight: 500; }
@@ -386,7 +418,7 @@ input.date-native { position: absolute; inset: 0; width: 100%; height: 100%; min
 .chart-axis { font-size: 11px; fill: var(--gray-600); }
 .chart-full { position: relative; height: 220px; direction: ltr; margin-block: 8px; }
 .tiles-2 > .metric:nth-child(3) { grid-column: 1 / -1; }
-.estimate-lines { margin-top: 8px; border-top: 1px solid var(--gray-100); padding-top: 8px; }
+.estimate-lines { margin-top: 4px; border-top: 1px solid var(--gray-100); padding-top: 4px; }
 .estimate-lines p { margin: 2px 0; }
 .period-range { text-align: center; font-weight: 500; border: 1px solid var(--gray-100); border-radius: 12px; padding: 10px; margin: 0; }
 

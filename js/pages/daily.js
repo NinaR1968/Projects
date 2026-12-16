@@ -12,36 +12,57 @@ import {
 const MAX_RESULTS = 20;
 const WEIGHT_RANGE = [45, 150];
 
-function balanceBlock(label, value, solo) {
-  const sign = value > 0 ? '+' : value < 0 ? '−' : '';
-  const word = value > 0 ? 'עודף' : value < 0 ? 'גרעון' : 'מאוזן';
-  return el('div', { class: `metric ${solo ? 'solo' : ''}` },
-    el('span', { class: 'small' }, label),
-    el('span', { class: 'balance-value' }, `${sign}${num(Math.abs(value))}`),
-    el('span', { class: 'small' }, `קלוריות, ${word}`));
-}
-
-function balanceCard(b) {
-  return el('section', {
-    class: 'card', 'aria-labelledby': 'bal', role: 'status', tabindex: '-1',
-  },
-    el('h2', { id: 'bal' }, 'מאזן קלוריות'),
-    el('div', { class: 'balance-grid' },
-      balanceBlock('היום', b.today, b.yesterday === null),
-      b.yesterday === null ? null : balanceBlock('אתמול', b.yesterday)),
-    b.actual === null || b.actual === undefined ? null : el('div', { class: 'estimate-lines' },
-      el('p', { class: 'small' }, `שריפה מוערכת באימון: ${num(b.burn)} קלוריות`),
-      el('p', { class: 'small' }, 'מאזן לפי האימון בפועל: ',
-        el('span', { class: 'num-ltr' }, signedText(b.actual)), ` ${balanceWord(b.actual)} (הערכה)`)));
-}
-
 const signedText = (n) => (n > 0 ? `+${num(n)}` : n < 0 ? `−${num(Math.abs(n))}` : '0');
 const balanceWord = (n) => (n > 0 ? 'עודף' : n < 0 ? 'גרעון' : 'מאוזן');
 
+// Whether a balance suits the user's goal (M10, product owner decision 16.12.2026): a deficit for weight loss,
+// a surplus for strengthening, and up to 200 calories either way for keeping the weight.
+const MAINTAIN_BAND = 200;
+function balanceTone(value, goal) {
+  if (goal === 'lose_weight') return value <= 0 ? 'good' : 'bad';
+  if (goal === 'strengthen') return value >= 0 ? 'good' : 'bad';
+  if (goal === 'maintain_weight') return Math.abs(value) <= MAINTAIN_BAND ? 'good' : 'bad';
+  return null;
+}
+
+// A balance number in green or red by the goal. The color is not the only sign: a hidden line says it in words.
+function toned(text, value, goal) {
+  const tone = balanceTone(value, goal);
+  if (!tone) return text;
+  return el('span', { class: `tone-${tone}` }, text,
+    el('span', { class: 'sr-only' }, tone === 'good' ? ' (מתאים למטרה)' : ' (לא מתאים למטרה)'));
+}
+
+// One KPI card: a label, a big value and a line under it (M10).
+const kpi = (label, value, ...sub) => el('div', { class: 'day-kpi' },
+  el('span', { class: 'day-kpi-label' }, label),
+  el('span', { class: 'day-kpi-value' }, value),
+  ...sub.map((line) => line && el('span', { class: 'day-kpi-sub' }, line)));
+
+// Three KPIs under the date, when the screen opens and after saving (M10, product owner request 16.12.2026):
+// the day's balance (with yesterday's under it, PRD feature 23), the workout burn and the balance by the actual
+// workout (M8, ADR-15). b is null for a day that was not saved yet. announce: read out after saving.
+function kpiCards(b, announce, goal) {
+  const saved = b !== null && b !== undefined;
+  const hasWorkout = saved && b.actual !== null && b.actual !== undefined;
+  const noWorkout = saved ? 'לא דווח אימון' : 'אין עדיין נתונים';
+  return el('section', {
+    class: 'day-kpis', 'aria-label': 'מאזן היום', tabindex: '-1', ...(announce ? { role: 'status' } : {}),
+  },
+    kpi('מאזן קלוריות', saved ? toned(signedText(b.today), b.today, goal) : '—',
+      saved ? `קלוריות, ${balanceWord(b.today)}` : 'עוד לא נשמר עדכון',
+      saved && b.yesterday !== null ? el('span', {}, 'אתמול: ', el('span', { class: 'num-ltr' }, toned(signedText(b.yesterday), b.yesterday, goal))) : null),
+    kpi('שריפה באימון', hasWorkout ? num(b.burn) : '—', hasWorkout ? 'קלוריות (הערכה)' : noWorkout),
+    kpi('מאזן לפי האימון בפועל', hasWorkout ? toned(signedText(b.actual), b.actual, goal) : '—',
+      hasWorkout ? `${balanceWord(b.actual)} (הערכה)` : noWorkout));
+}
+
 async function start() {
-  const frame = await initPage({ title: 'עדכון יומי', active: 'daily', greet: true });
+  const frame = await initPage({
+    title: 'עדכון יומי', active: 'daily', greet: true, shopping: true,
+  });
   if (!frame) return;
-  const { main } = frame;
+  const { main, profile } = frame;
   main.replaceChildren(loadingIndicator());
   let lists;
   let foods;
@@ -156,7 +177,7 @@ async function start() {
               : form.checked.filter((s) => s !== meal.slot);
           },
         }),
-        el('img', { src, alt }),
+        el('img', { src, alt, width: '56', height: '56' }),
         el('span', { class: 'name' }, labelOf(lists.meal_slots, meal.slot)),
         el('span', { class: 'small muted' }, `${num(meal.totals.kcal)} קלוריות`));
     }),
@@ -176,7 +197,7 @@ async function start() {
             checked: item.checked !== false,
             onChange: (e) => { item.checked = e.target.checked; },
           }),
-          el('img', { src: extraSrc, alt: extraAlt }),
+          el('img', { src: extraSrc, alt: extraAlt, width: '56', height: '56' }),
           el('span', { class: 'name' }, food.name, el('span', { class: 'small muted grams' }, `${num(item.grams)} ג`)),
           el('span', { class: 'small muted' }, `${num(Math.round((food.kcal * item.grams) / 100))} קלוריות`));
       }));
@@ -209,11 +230,11 @@ async function start() {
       results.replaceChildren(el('ul', { class: 'search-results' }, found.map((f) => el('li', {},
         el('button', {
           type: 'button',
-          'aria-pressed': 'false',
-          onClick: (e) => {
+          onClick: () => {
+            // M10: the list closes once a food is picked, and the field shows the chosen food.
             selected = f;
-            results.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
-            e.currentTarget.setAttribute('aria-pressed', 'true');
+            search.querySelector('input').value = f.name;
+            results.replaceChildren();
             setFieldError(search, '');
             grams.querySelector('input').focus();
           },
@@ -235,7 +256,10 @@ async function start() {
         grams.querySelector('input').value = '';
         results.replaceChildren();
         drawList();
-        search.querySelector('input').focus();
+        // M10: the search closes after adding; "+" opens it again for another food.
+        adder.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
       },
     }, 'הוספה');
     adder.append(search, results, grams, add);
@@ -296,7 +320,7 @@ async function start() {
         form.extras = form.extras.filter((x) => x.checked !== false);
         render(data, res.data.balance);
         window.scrollTo(0, 0);
-        main.querySelector('[aria-labelledby="bal"]').focus();
+        main.querySelector('.day-kpis').focus();
         return;
       }
       if (res.error.code !== 'invalid_fields') {
@@ -333,14 +357,14 @@ async function start() {
 
     clear(main);
     main.classList.add('daily');
-    if (balance) main.append(balanceCard(balance));
     main.append(
       dateBar(),
+      kpiCards(balance === undefined ? data.balance : balance, balance !== undefined, profile?.goal),
       workoutSection,
       mealsCard(data.menu),
       el('section', { class: 'card', 'aria-labelledby': 'wg' }, el('h2', { id: 'wg' }, 'משקל'), weightField),
-      status,
-      save,
+      // M10: the save button stays in view at the bottom, like the wizard's footer.
+      el('div', { class: 'wizard-footer daily-footer' }, status, save),
     );
   }
 

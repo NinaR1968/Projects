@@ -106,9 +106,19 @@ test('getDaily: row, menu and categories of the active plan', async () => {
 
 test('getDaily: no plan gives menu null; a future date is rejected', async () => {
   const out = await getDaily('u1', { date: today }, deps(fakeStore({ withCycle: false })));
-  assert.deepEqual(out, { log: null, menu: null, categories: [] });
+  assert.deepEqual(out, {
+    log: null, menu: null, categories: [], balance: null,
+  });
   await assert.rejects(getDaily('u1', { date: '2026-11-04' }, deps(fakeStore())),
     (e) => e.code === 'invalid_fields' && e.fields.date === 'future_date');
+});
+
+test('getDaily: a saved day comes with the same balance as after saving (M10)', async () => {
+  const store = fakeStore();
+  const saved = await saveDaily('u1', { date: today, workout: { status: 'full', categories: [] } }, deps(store));
+  const got = await getDaily('u1', { date: today }, deps(store));
+  assert.deepEqual(got.balance, saved.balance);
+  assert.ok(got.balance.burn > 0);
 });
 
 test('saveDaily: full saves every plan category, none saves an empty list', async () => {

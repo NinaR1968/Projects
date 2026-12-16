@@ -30,22 +30,22 @@ export const formatDate = (date) => {
 export const num = (n) => Number(n).toLocaleString('en-US');
 
 export const MEAL_IMAGES = {
-  breakfast: ['images/breakfast.jpg', 'ארוחת בוקר בריאה'],
-  snack_1: ['images/snack_1.jpg', 'חטיף בריא'],
-  lunch: ['images/lunch.jpg', 'ארוחת צהריים בריאה'],
-  snack_2: ['images/snack_2.jpg', 'חטיף בריא'],
-  dinner: ['images/dinner.jpg', 'ארוחת ערב בריאה'],
-  extra: ['images/extra.jpg', 'מזון או שתייה נוספים'],
+  breakfast: ['images/thumbs/breakfast.webp', 'ארוחת בוקר בריאה'],
+  snack_1: ['images/thumbs/snack_1.webp', 'חטיף בריא'],
+  lunch: ['images/thumbs/lunch.webp', 'ארוחת צהריים בריאה'],
+  snack_2: ['images/thumbs/snack_2.webp', 'חטיף בריא'],
+  dinner: ['images/thumbs/dinner.webp', 'ארוחת ערב בריאה'],
+  extra: ['images/thumbs/extra.webp', 'מזון או שתייה נוספים'],
 };
 
 export const CATEGORY_INFO = {
-  aerobic: { img: 'images/aerobic.jpg', alt: 'גבר ואישה רצים בפארק', text: 'שיפור סיבולת לב ריאה' },
-  legs: { img: 'images/legs.jpg', alt: 'אימון רגליים', text: 'חיזוק פלג גוף תחתון' },
-  arms: { img: 'images/arms.jpg', alt: 'אימון ידיים עם משקולת', text: 'חיזוק ידיים וזרועות' },
-  abs: { img: 'images/abs.jpg', alt: 'אימון בטן', text: 'חיזוק שרירי בטן' },
-  shoulders: { img: 'images/shoulders.jpg', alt: 'אימון כתפיים', text: 'חיזוק כתפיים' },
-  back: { img: 'images/back.jpg', alt: 'אימון גב', text: 'חיזוק שרירי גב' },
-  stretching: { img: 'images/stretching.jpg', alt: 'גבר ואישה מותחים את הרגליים בישיבה על מזרן', text: 'גמישות ושחרור בסוף האימון' },
+  aerobic: { img: 'images/thumbs/aerobic.webp', alt: 'גבר ואישה רצים בפארק', text: 'שיפור סיבולת לב ריאה' },
+  legs: { img: 'images/thumbs/legs.webp', alt: 'אימון רגליים', text: 'חיזוק פלג גוף תחתון' },
+  arms: { img: 'images/thumbs/arms.webp', alt: 'אימון ידיים עם משקולת', text: 'חיזוק ידיים וזרועות' },
+  abs: { img: 'images/thumbs/abs.webp', alt: 'אימון בטן', text: 'חיזוק שרירי בטן' },
+  shoulders: { img: 'images/thumbs/shoulders.webp', alt: 'אימון כתפיים', text: 'חיזוק כתפיים' },
+  back: { img: 'images/thumbs/back.webp', alt: 'אימון גב', text: 'חיזוק שרירי גב' },
+  stretching: { img: 'images/thumbs/stretching.webp', alt: 'גבר ואישה מותחים את הרגליים בישיבה על מזרן', text: 'גמישות ושחרור בסוף האימון' },
 };
 
 export const SAFETY_TEXT = 'המידע באפליקציה הוא כללי ואינו ייעוץ רפואי או תזונתי. אם יש לך מצב רפואי, הריון, אלרגיה או רגישות, יש להתייעץ עם איש מקצוע לפני שמתחילים.';

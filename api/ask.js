@@ -13,6 +13,7 @@ import { getProgress, getReport, saveFeedback } from '../lib/report.js';
 import {
   getProfile, getRole, insertProfile, listCycles, updateProfile,
 } from '../lib/store.js';
+import { swapMeal } from '../lib/swap.js';
 
 const MAX_BODY_BYTES = 10 * 1024;
 
@@ -56,6 +57,7 @@ const ACTIONS = {
   get_progress: getProgress,
   save_feedback: saveFeedback,
   close_cycle: closeCycle,
+  swap_meal: swapMeal,
   ...ADMIN_ACTIONS,
 };
 
