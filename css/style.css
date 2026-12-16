@@ -95,6 +95,8 @@ main:focus { outline: none; }
   position: relative;
   display: grid; grid-template-columns: 44px 1fr 44px; align-items: center;
   padding: 8px;
+  /* M10: a little lower on the phone, clear of the browser's blur at the top of the screen. */
+  padding-top: max(16px, env(safe-area-inset-top));
   border-bottom: 1px solid var(--gray-100);
 }
 .screen-header h1 { font-size: 24px; font-weight: 600; text-align: center; }
@@ -302,10 +304,15 @@ html:has(.has-nav .daily-footer) { scroll-padding-bottom: calc(var(--nav-height)
 .wizard-actions .btn-primary { flex: 1; }
 
 /* ---- Login ---- */
-.login-hero { width: 100%; height: 190px; object-fit: cover; object-position: center 20%; }
+.login-hero { width: 100%; height: 100px; object-fit: cover; object-position: center 20%; }
+/* M10: the login screen fits a phone screen, down to the safety note. */
+.login-main { gap: 12px; padding-top: 12px; }
+.login-title h1 { font-size: 28px; }
+.login-main form { gap: 8px; }
+.login-main .safety { font-size: 13px; line-height: 1.4; }
 .login-title { text-align: center; display: flex; flex-direction: column; gap: 4px; }
-.login-title p { font-size: 20px; }
-.login-logo { display: block; width: 96px; height: 96px; margin: 0 auto; }
+.login-title p { font-size: 17px; }
+.login-logo { display: block; width: 56px; height: 56px; margin: 0 auto; }
 /* Google's light sign-in button: white, thin gray border, the colored G before the text. */
 .btn-google { background: var(--white); color: var(--charcoal); border-color: var(--gray-600); }
 .btn-google:hover { background: var(--gray-50); }
@@ -437,7 +444,29 @@ input.date-native { position: absolute; inset: 0; width: 100%; height: 100%; min
 .fb-field:hover .fb-tip, .fb-field:focus-within .fb-tip { opacity: 1; visibility: visible; }
 
 /* Tabs (M8): the chosen tab is bold and underlined, not only colored. */
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--gray-100); margin-bottom: 12px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--gray-100); margin-bottom: 0; }
+/* M10: the tabs sit close to the dates under them. */
+main:has(> .tabs) { gap: 8px; }
+.report-kpis { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.report-kpis .day-kpi { padding: 8px 4px; }
+.report-kpis .day-kpi-value { font-size: 20px; }
+.chart-title { font-size: 15px; font-weight: 600; margin: 8px 0 0; }
+/* M10: the reports screen is tighter, so it is not too long on a phone. */
+main.progress { gap: 8px; padding-top: 8px; }
+.progress #report-panel { gap: 8px; }
+.progress .card { padding: 12px; gap: 6px; }
+.progress .card .chart-title:first-child { margin-top: 0; }
+.progress .chart-full { height: 190px; margin-block: 4px; }
+.progress .period-range, .progress .week-bar { padding-block: 0; }
+.progress .period-range { padding: 6px; }
+.progress .plan-links .text-link { padding-block: 2px; }
+.plan-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+.section-title { font-size: 18px; margin-bottom: 8px; }
+.category-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.category-tiles .day-kpi { padding: 6px 2px; }
+.category-tiles .day-kpi-label { font-size: 11px; }
+.category-tiles .day-kpi-value { font-size: 18px; }
+.category-tiles .day-kpi-label { min-height: 0; }
 .tab { min-height: 44px; background: none; border: 0; border-bottom: 3px solid transparent; font: inherit; color: var(--gray-600); cursor: pointer; }
 .tab[aria-selected="true"] { color: var(--charcoal); font-weight: 700; border-bottom-color: var(--deep-sage); }
 .tab:focus-visible { outline: 3px solid var(--deep-sage); outline-offset: -3px; }

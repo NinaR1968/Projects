@@ -171,8 +171,10 @@ function openPicker(select, label) {
 const OPEN_KEYS = ['Enter', ' ', 'F4'];
 
 // options: { code, label, disabled? }
+// native: keep the browser's own list, also on a computer (the admin dashboard, M10). Otherwise a computer
+// opens the bottom sheet of ADR-9.
 export function selectField({
-  label, value, options, onChange, emptyLabel = 'בחירת אפשרות', hint,
+  label, value, options, onChange, emptyLabel = 'בחירת אפשרות', hint, native = false,
 }) {
   const id = nextId('f');
   const select = el('select', { id, onChange: (e) => onChange(e.target.value) },
@@ -180,7 +182,7 @@ export function selectField({
     options.map((o) => el('option', {
       value: o.code, selected: String(o.code) === String(value), disabled: o.disabled,
     }, o.label)));
-  const computer = () => window.matchMedia('(pointer: fine)').matches;
+  const computer = () => !native && window.matchMedia('(pointer: fine)').matches;
   select.addEventListener('mousedown', (e) => {
     if (!computer()) return;
     e.preventDefault();

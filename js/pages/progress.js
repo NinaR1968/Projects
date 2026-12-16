@@ -23,40 +23,31 @@ const TABS = [
 // The same names as in the wizard.
 const MEASURE_LABELS = { waist_cm: 'היקף מותן', arm_cm: 'היקף יד', leg_cm: 'היקף רגל' };
 
-function metric(label, value, unit) {
-  return el('div', { class: 'metric' },
-    el('span', { class: 'small' }, label),
-    el('span', { class: 'value' }, el('span', { class: 'num-ltr' }, value)),
-    el('span', { class: 'small muted' }, unit));
-}
+// One small KPI tile of the report row (M10: four tiles in one row, product owner request 16.12.2026).
+const tile = (label, value, sub) => el('div', { class: 'day-kpi' },
+  el('span', { class: 'day-kpi-label' }, label),
+  el('span', { class: 'day-kpi-value' }, value),
+  sub ? el('span', { class: 'day-kpi-sub' }, sub) : null);
 
 // BMI with its class and the trend over the shown period, in words (never color only).
 function bmiTile(b) {
   if (!b) return null;
   let trend = 'אין עדיין מגמה';
   if (b.change !== null) {
-    if (b.change < 0) trend = `ירד ${num(Math.abs(b.change))} בתקופה`;
-    else if (b.change > 0) trend = `עלה ${num(b.change)} בתקופה`;
-    else trend = 'ללא שינוי בתקופה';
+    if (b.change < 0) trend = `ירד ${num(Math.abs(b.change))}`;
+    else if (b.change > 0) trend = `עלה ${num(b.change)}`;
+    else trend = 'ללא שינוי';
   }
-  return el('div', { class: 'metric' },
-    el('span', { class: 'small' }, 'BMI'),
-    el('span', { class: 'value' }, el('span', { class: 'num-ltr' }, String(b.current))),
-    el('span', { class: 'small muted' }, `${b.class}, ${trend}`));
+  // M10: every class but normal is red. The class is written under the number, so it is not color only.
+  const value = b.class === 'תקין' ? String(b.current) : el('span', { class: 'tone-bad' }, String(b.current));
+  return tile('BMI', value, `${b.class}, ${trend}`);
 }
 
-function workoutsCard(w, perCycle) {
-  const dots = w.planned === null || !perCycle ? null : el('div', { class: 'dots', 'aria-hidden': 'true' },
-    Array.from({ length: Math.max(w.planned, w.done) }, (_, i) => el('span', { class: `dot ${i < w.done ? 'full' : ''}` })));
-  let text = 'מספר האימונים שבוצעו במחזור';
-  if (w.planned !== null) text = `בוצעו ${w.done} מתוך ${w.planned} שתוכננו`;
-  else if (!perCycle) text = 'מספר האימונים שבוצעו בתקופה';
-  return el('section', { class: 'card' },
-    el('div', { class: 'row-between' },
-      el('h2', {}, 'ביצוע אימונים'),
-      el('span', { class: 'big-value num-ltr' }, w.planned === null ? String(w.done) : `${w.done}/${w.planned}`)),
-    el('p', { class: 'small' }, text),
-    dots);
+// The number of workouts, and under it the target (the planned number), when there is one.
+function workoutsTile(w, perCycle) {
+  let sub = perCycle ? 'במחזור' : 'בתקופה';
+  if (w.planned !== null) sub = `יעד: ${w.planned}`;
+  return tile('אימונים', String(w.done), sub);
 }
 
 // perDay: the weekly tab, one row per day with the estimate. Otherwise one row per cycle (daily averages).
@@ -70,10 +61,15 @@ function caloriesCard(cal, perDay) {
     el('td', { class: 'num' }, num(d.tdee)),
     el('td', { class: 'num' }, el('span', { class: 'num-ltr' }, signed(d.balance)), ` ${balanceWord(d.balance)}`),
     perDay ? el('td', { class: 'num' }, dash(d.burn)) : null));
-  return el('section', { class: 'card' },
-    el('h2', {}, 'צריכת קלוריות ומאזן'),
-    caloriesChart(cal.series),
-    balanceChart(cal.series),
+  // Each chart has its own name (M10). Without Chart.js there are no charts, and no names either.
+  const intake = caloriesChart(cal.series);
+  const daily = balanceChart(cal.series);
+  // M10: no card title; each chart has its own name. The section is named for screen readers.
+  return el('section', { class: 'card', 'aria-label': 'צריכת קלוריות ומאזן' },
+    intake ? el('h3', { class: 'chart-title' }, perDay ? 'צריכת קלוריות מול TDEE, לפי יום' : 'צריכת קלוריות מול TDEE, ממוצע ליום') : null,
+    intake,
+    daily ? el('h3', { class: 'chart-title' }, perDay ? 'מאזן קלוריות לפי יום' : 'מאזן קלוריות, ממוצע ליום') : null,
+    daily,
     el('div', { class: 'table-wrap' },
       el('table', {},
         el('caption', { class: 'small' }, perDay ? 'קלוריות לפי יום' : 'קלוריות לפי שבוע'),
@@ -86,14 +82,15 @@ function caloriesCard(cal, perDay) {
     el('p', { class: 'small muted' }, 'השריפה באימון היא הערכה בלבד, לפי סוג האימון שדווח ולא לפי דקות.'));
 }
 
-function categoriesCard(categories, lists, emptyText) {
-  return el('section', { class: 'card' },
-    el('h2', {}, 'קטגוריות שבוצעו'),
-    categories.length
-      ? el('ul', { class: 'line-list' }, categories.map((c) => el('li', {},
-        el('span', {}, labelOf(lists.training_categories, c.category)),
-        el('span', { class: 'amount' }, c.times === 1 ? 'פעם אחת' : `${c.times} פעמים`))))
-      : el('p', {}, emptyText));
+// All seven categories in one row of small cards: the name and how many times, 0 when not done (M10).
+// No visible title (product owner request 16.12.2026); screen readers get the list's name.
+function categoriesCard(categories, lists) {
+  const times = new Map(categories.map((c) => [c.category, c.times]));
+  return el('ul', { class: 'category-tiles', 'aria-label': 'קטגוריות שבוצעו' },
+    lists.training_categories.map((c) => el('li', { class: 'day-kpi' },
+      el('span', { class: 'day-kpi-label' }, c.label),
+      // A category that was not done is red; the 0 says it in text too.
+      el('span', { class: `day-kpi-value ${times.get(c.code) ? '' : 'tone-bad'}` }, String(times.get(c.code) ?? 0)))));
 }
 
 function measurementsCard(rows) {
@@ -125,22 +122,23 @@ function measurementsCard(rows) {
 function figures(report, bmi, lists, perCycle) {
   const { weight, calories } = report;
   const nodes = [
-    el('div', { class: 'tiles-2' },
-      metric('שינוי במשקל', weight.change_kg === null ? '–' : signed(weight.change_kg), 'ק"ג'),
-      metric('מאזן קלוריות ממוצע ליום', calories.avg_balance === null ? '–' : signed(calories.avg_balance), calories.avg_balance === null ? 'קלוריות' : `קלוריות, ${balanceWord(calories.avg_balance)}`),
-      bmiTile(bmi)),
+    el('div', { class: 'report-kpis' },
+      tile('שינוי במשקל', weight.change_kg === null ? '–' : signed(weight.change_kg), 'ק"ג'),
+      tile('מאזן ליום (ממוצע)', calories.avg_balance === null ? '–' : signed(calories.avg_balance),
+        calories.avg_balance === null ? 'קלוריות' : balanceWord(calories.avg_balance)),
+      bmiTile(bmi),
+      workoutsTile(report.workouts, perCycle)),
   ];
+  nodes.push(categoriesCard(report.categories, lists));
   if (weight.series.length) {
-    nodes.push(el('section', { class: 'card' },
-      el('div', { class: 'row-between' },
-        el('h2', {}, 'משקל (ק"ג)'),
-        el('span', { class: 'big-value' }, String(weight.last_kg ?? weight.series[weight.series.length - 1].kg))),
+    // M10: only the chart's name above it, no weight number.
+    nodes.push(el('section', { class: 'card', 'aria-labelledby': 'weight-title' },
+      el('h3', { id: 'weight-title', class: 'chart-title' }, 'מגמת המשקל'),
       weightChart(weight.series),
-      weightTable(weight.series)));
+      // M10: the table is not shown, only read by screen readers, so the chart still has its text twin.
+      el('div', { class: 'sr-only' }, weightTable(weight.series))));
   }
-  nodes.push(workoutsCard(report.workouts, perCycle));
   if (calories.series.length) nodes.push(caloriesCard(calories, perCycle));
-  nodes.push(categoriesCard(report.categories, lists, perCycle ? 'לא דווחו אימונים במחזור הזה' : 'לא דווחו אימונים בתקופה'));
   return nodes;
 }
 
@@ -223,6 +221,7 @@ async function start() {
   const frame = await initPage({ title: 'התקדמות ודוחות', active: 'progress' });
   if (!frame) return;
   const { main } = frame;
+  main.classList.add('progress');
   const lists = await getLists();
   let cycles = [];
   let index = 0;
@@ -346,9 +345,8 @@ async function start() {
 
     // The most recently closed cycle: its report and the updated plan appear together.
     if (closed && index === 1) {
-      panel.append(el('section', { class: 'card', role: 'status' },
-        el('h2', {}, 'התכנית והתפריט המעודכנים'),
-        el('p', {}, 'התכנית והתפריט החדשים מוכנים למחזור הנוכחי. הדוח על המחזור שהסתיים מופיע כאן למטה.'),
+      // M10: only the two links, in one row (product owner request 16.12.2026).
+      panel.append(el('nav', { class: 'plan-links', 'aria-label': 'התכנית המעודכנת' },
         el('a', { class: 'text-link', href: 'nutrition.html' }, 'לתכנית תזונה', icon('left', 'icon-sm')),
         el('a', { class: 'text-link', href: 'training.html' }, 'לתכנית אימונים', icon('left', 'icon-sm'))));
     }

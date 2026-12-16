@@ -84,9 +84,9 @@ function render() {
   passField,
   submit);
 
-  const main = el('main', { id: 'main', tabindex: '-1' },
+  const main = el('main', { id: 'main', class: 'login-main', tabindex: '-1' },
     el('div', { class: 'login-title' }, el('h1', {}, 'ברוכים הבאים'), el('p', {}, 'לתכנית הכושר והתזונה שלך')),
-    el('img', { class: 'login-logo', src: 'images/logo.png', alt: 'הלוגו של כושר ותזונה', width: '96', height: '96' }),
+    el('img', { class: 'login-logo', src: 'images/logo.png', alt: 'הלוגו של כושר ותזונה', width: '56', height: '56' }),
     errorBox,
     googleBtn,
     el('p', { class: 'divider-or' }, el('span', {}, 'או')),

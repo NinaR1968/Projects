@@ -431,7 +431,7 @@ function renderOverview(box, o, openUser) {
 function filterBar(o, filters, onChange) {
   const field = (label, key, options) => {
     const f = selectField({
-      label, value: filters[key], options, onChange: (v) => onChange(key, v || 'all'),
+      label, value: filters[key], options, onChange: (v) => onChange(key, v || 'all'), native: true,
     });
     f.classList.add('filter-chip');
     return f;
@@ -545,7 +545,9 @@ async function start() {
         : fatalCard(code));
       return;
     }
+    // The dashboard is used on a computer only: its lists open like a computer's (M10).
     const select = selectField({
+      native: true,
       label: 'בחירת מתאמן',
       emptyLabel: 'בחירת מתאמן',
       value: '',
